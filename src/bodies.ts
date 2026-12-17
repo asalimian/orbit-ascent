@@ -456,13 +456,13 @@ export function drawSpacecraft(
   ctx.lineTo(capW / 3, 0);
   ctx.lineTo(capW / 2, capH);
   ctx.closePath();
-    ctx.fillStyle = "#000"; 
-  ctx.fill()
+  ctx.fillStyle = "#000";
+  ctx.fill();
   ctx.stroke();
   ctx.beginPath();
   ctx.arc(0, capH * 0.37, 2.5 * s, 0, Math.PI * 2);
-  ctx.fillStyle = "#000"; 
-  ctx.fill()
+  ctx.fillStyle = "#000";
+  ctx.fill();
   ctx.stroke();
 
   // ── Stages ──
@@ -496,7 +496,7 @@ export function drawSpacecraft(
     if (showLabel) {
       ctx.save();
       ctx.fillStyle = "rgba(255,255,255,0.5)";
-      ctx.font = `${Math.max(8, 10 * s)}px "Share Tech Mono"`;
+      ctx.font = `${Math.max(11, 13 * s)}px "Share Tech Mono"`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(stage.tankSize, 0, topY + tankH / 2);
@@ -518,9 +518,19 @@ export function drawSpacecraft(
       ctx.setLineDash([]);
     }
 
-    // Decoupler ring
-    ctx.strokeStyle = "#fff";
-    ctx.strokeRect(-tankW / 2 - 3, topY - 2, tankW + 6, 3);
+    // Decoupler ring — 3px detail at default zoom (~3 px/m); shrinks with the
+    // craft when zoomed out and is hidden once it would dominate the sprite.
+    const ringScale = Math.min(1, s / 3);
+    if (ringScale >= 0.5) {
+      const ringOver = 3 * ringScale, ringH = 3 * ringScale;
+      ctx.strokeStyle = "#fff";
+      ctx.strokeRect(
+        -tankW / 2 - ringOver,
+        topY - ringH * 2 / 3,
+        tankW + ringOver * 2,
+        ringH,
+      );
+    }
 
     // Engines — use engineXPositions helper
     const engW = 4 * s;

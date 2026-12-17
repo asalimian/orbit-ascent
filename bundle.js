@@ -8,52 +8,60 @@ var ATMOSPHERE_HEIGHT = 2e3;
 var SPEED_OF_SOUND = 340;
 var ORBIT_TARGET = 8e4;
 function getPlanetTerrainHeight(angle) {
-  const a = ((angle + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+  const a = ((angle + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) -
+    Math.PI;
   const launchTaper = Math.min(1, Math.max(0, (Math.abs(a) - 0.15) / 0.2));
-  const h = 220 * Math.sin(a * 3 + 1.1) + 180 * Math.sin(a * 7 + 2.3) + 90 * Math.sin(a * 13 + 0.7) + 60 * Math.sin(a * 23 + 3.9);
+  const h = 220 * Math.sin(a * 3 + 1.1) + 180 * Math.sin(a * 7 + 2.3) +
+    90 * Math.sin(a * 13 + 0.7) + 60 * Math.sin(a * 23 + 3.9);
   return Math.max(0, h) * launchTaper;
 }
 var MOON_CRATERS = [
   {
     angle: 0.6,
     depth: 180,
-    radius: 0.18
+    radius: 0.18,
   },
   {
     angle: 1.8,
     depth: 120,
-    radius: 0.12
+    radius: 0.12,
   },
   {
     angle: -0.9,
     depth: 200,
-    radius: 0.22
+    radius: 0.22,
   },
   {
     angle: 2.7,
     depth: 90,
-    radius: 0.1
+    radius: 0.1,
   },
   {
     angle: -2.2,
     depth: 150,
-    radius: 0.16
-  }
+    radius: 0.16,
+  },
 ];
 function getMoonTerrainHeight(angle) {
   let h = 0;
   for (const c of MOON_CRATERS) {
-    const da = Math.abs(((angle - c.angle + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI);
+    const da = Math.abs(
+      ((angle - c.angle + Math.PI) % (2 * Math.PI) + 2 * Math.PI) %
+          (2 * Math.PI) - Math.PI,
+    );
     if (da < c.radius * 2.5) {
       const t = da / c.radius;
-      h += t < 1 ? -c.depth * (1 - t * t) : c.depth * 0.4 * Math.exp(-(t - 1) * 4);
+      h += t < 1
+        ? -c.depth * (1 - t * t)
+        : c.depth * 0.4 * Math.exp(-(t - 1) * 4);
     }
   }
   return h;
 }
 var SATELLITE_RADIUS = 15;
 var SATELLITE_ORBIT_RADIUS = PLANET_RADIUS + ATMOSPHERE_HEIGHT + 2e3;
-var SATELLITE_ORBIT_PERIOD = 2 * Math.PI * Math.sqrt(SATELLITE_ORBIT_RADIUS ** 3 / MU);
+var SATELLITE_ORBIT_PERIOD = 2 * Math.PI *
+  Math.sqrt(SATELLITE_ORBIT_RADIUS ** 3 / MU);
 var SATELLITE_ANGULAR_VEL = -(2 * Math.PI / SATELLITE_ORBIT_PERIOD);
 var SATELLITE_COLLISION_RADIUS = 80;
 var SATELLITE_MASS = 500;
@@ -77,38 +85,38 @@ function getLagrangePoints(time) {
   return {
     L1: {
       x: r * (1 - cbrtMu3) * ux,
-      y: r * (1 - cbrtMu3) * uy
+      y: r * (1 - cbrtMu3) * uy,
     },
     L2: {
       x: r * (1 + cbrtMu3) * ux,
-      y: r * (1 + cbrtMu3) * uy
+      y: r * (1 + cbrtMu3) * uy,
     },
     L3: {
       x: -r * (1 + 5 / 12 * mu) * ux,
-      y: -r * (1 + 5 / 12 * mu) * uy
+      y: -r * (1 + 5 / 12 * mu) * uy,
     },
     L4: {
       x: r * Math.cos(l4Angle),
-      y: r * Math.sin(l4Angle)
+      y: r * Math.sin(l4Angle),
     },
     L5: {
       x: r * Math.cos(l5Angle),
-      y: r * Math.sin(l5Angle)
-    }
+      y: r * Math.sin(l5Angle),
+    },
   };
 }
 function getMoonPos(time) {
   const angle = MOON_ANGULAR_VEL * time;
   return {
     x: MOON_ORBIT_RADIUS * Math.cos(angle),
-    y: MOON_ORBIT_RADIUS * Math.sin(angle)
+    y: MOON_ORBIT_RADIUS * Math.sin(angle),
   };
 }
 function getSatellitePos(time) {
   const angle = SATELLITE_ANGULAR_VEL * time;
   return {
     x: SATELLITE_ORBIT_RADIUS * Math.cos(angle),
-    y: SATELLITE_ORBIT_RADIUS * Math.sin(angle)
+    y: SATELLITE_ORBIT_RADIUS * Math.sin(angle),
   };
 }
 var PLANET_ROTATION_ANGLE = 0;
@@ -124,7 +132,7 @@ var TANK_SIZES = {
     label: "Small",
     height: 30,
     width: 16,
-    maxEngines: 2
+    maxEngines: 2,
   },
   M: {
     fuel: 5e3,
@@ -132,7 +140,7 @@ var TANK_SIZES = {
     label: "Medium",
     height: 50,
     width: 20,
-    maxEngines: 3
+    maxEngines: 3,
   },
   L: {
     fuel: 12e3,
@@ -140,7 +148,7 @@ var TANK_SIZES = {
     label: "Large",
     height: 75,
     width: 24,
-    maxEngines: 4
+    maxEngines: 4,
   },
   XL: {
     fuel: 25e3,
@@ -148,12 +156,12 @@ var TANK_SIZES = {
     label: "Extra-L",
     height: 100,
     width: 28,
-    maxEngines: 5
-  }
+    maxEngines: 5,
+  },
 };
 var CAPSULE_MASS = 800;
 var PARACHUTE_CD = 1.5;
-var PARACHUTE_AREA = 80;
+var PARACHUTE_AREA = 120;
 var LANDING_SPEED_LIMIT = 10;
 var GEAR_LANDING_SPEED_LIMIT = 20;
 var LANDING_GEAR_MASS = 150;
@@ -179,7 +187,7 @@ function spacecraftComOffset(stagesArr, currentStage, pxPerMeter) {
     stageOffsets[i] = {
       topY: scanY,
       tankH,
-      engH
+      engH,
     };
     scanY += tankH + engH;
   }
@@ -205,42 +213,54 @@ function engineXPositions(engines, tankW, engW) {
   }
   return positions;
 }
-function rcsJetPositions(forward, right, rotate, capH, bottomY, topHalfW, bottomHalfW) {
+function rcsJetPositions(
+  forward,
+  right,
+  rotate,
+  capH,
+  bottomY,
+  topHalfW,
+  bottomHalfW,
+) {
   const noseY_ = 0;
   const jets = [];
   if (forward !== 0) {
     const faceY = forward > 0 ? bottomY : noseY_;
     const halfW = forward > 0 ? bottomHalfW : topHalfW;
     const plumeY = forward > 0 ? 1 : -1;
-    for (const side of [
-      -1,
-      1
-    ]) {
+    for (
+      const side of [
+        -1,
+        1,
+      ]
+    ) {
       jets.push({
         x: side * halfW,
         y: faceY,
         dx: 0,
-        dy: plumeY
+        dy: plumeY,
       });
     }
   }
   if (right !== 0) {
     const sideX = -right;
-    for (const [y, hw] of [
-      [
-        bottomY,
-        bottomHalfW
-      ],
-      [
-        noseY_,
-        topHalfW
+    for (
+      const [y, hw] of [
+        [
+          bottomY,
+          bottomHalfW,
+        ],
+        [
+          noseY_,
+          topHalfW,
+        ],
       ]
-    ]) {
+    ) {
       jets.push({
         x: sideX * hw,
         y,
         dx: sideX,
-        dy: 0
+        dy: 0,
       });
     }
   }
@@ -249,18 +269,25 @@ function rcsJetPositions(forward, right, rotate, capH, bottomY, topHalfW, bottom
       x: -rotate * topHalfW,
       y: noseY_,
       dx: -rotate,
-      dy: 0
+      dy: 0,
     });
     jets.push({
       x: rotate * bottomHalfW,
       y: bottomY,
       dx: rotate,
-      dy: 0
+      dy: 0,
     });
   }
   return jets;
 }
-function landingGearGeometry(side, tankW, nozzleYVal, engH, pxPerMeter, gearAnimation) {
+function landingGearGeometry(
+  side,
+  tankW,
+  nozzleYVal,
+  engH,
+  pxPerMeter,
+  gearAnimation,
+) {
   const s = pxPerMeter;
   const ga = gearAnimation;
   const legSpread = tankW / 2 + 8 * s * ga;
@@ -271,21 +298,36 @@ function landingGearGeometry(side, tankW, nozzleYVal, engH, pxPerMeter, gearAnim
   return {
     legAttach: {
       x: side * tankW / 2,
-      y: legAttachY
+      y: legAttachY,
     },
     strutAttach: {
       x: side * tankW / 2,
-      y: strutAttachY
+      y: strutAttachY,
     },
     footTip: {
       x: side * legSpread,
-      y: legDrop
+      y: legDrop,
     },
-    footPadHalfW
+    footPadHalfW,
   };
 }
 function drawSpacecraft(ctx, stagesArr, pxPerMeter, opts = {}) {
-  const { currentStage = 0, ghostAlpha = 1, fuelFractions = null, gearAnimation = 1, throttle = 0, flightState = "staging", time = 0, chuteState = "none", chuteAngle = 0, showLabel = false, rcsActive = null, contrailAngle = 0, contrailIntensity = 0, mach = 0 } = opts;
+  const {
+    currentStage = 0,
+    ghostAlpha = 1,
+    fuelFractions = null,
+    gearAnimation = 1,
+    throttle = 0,
+    flightState = "staging",
+    time = 0,
+    chuteState = "none",
+    chuteAngle = 0,
+    showLabel = false,
+    rcsActive = null,
+    contrailAngle = 0,
+    contrailIntensity = 0,
+    mach = 0,
+  } = opts;
   const s = pxPerMeter;
   const engH = 8 * s;
   const topTank = TANK_SIZES[stagesArr[stagesArr.length - 1].tankSize];
@@ -301,7 +343,7 @@ function drawSpacecraft(ctx, stagesArr, pxPerMeter, opts = {}) {
       topY: scanY,
       tankH,
       tankW,
-      engH
+      engH,
     };
     scanY += tankH + engH;
   }
@@ -347,8 +389,18 @@ function drawSpacecraft(ctx, stagesArr, pxPerMeter, opts = {}) {
       ctx.stroke();
       ctx.beginPath();
       ctx.moveTo(-chuteW / 2, chuteTop + chuteH);
-      ctx.quadraticCurveTo(-chuteW / 2 + sway, chuteTop - chuteH * 0.2, sway, chuteTop);
-      ctx.quadraticCurveTo(chuteW / 2 + sway, chuteTop - chuteH * 0.2, chuteW / 2, chuteTop + chuteH);
+      ctx.quadraticCurveTo(
+        -chuteW / 2 + sway,
+        chuteTop - chuteH * 0.2,
+        sway,
+        chuteTop,
+      );
+      ctx.quadraticCurveTo(
+        chuteW / 2 + sway,
+        chuteTop - chuteH * 0.2,
+        chuteW / 2,
+        chuteTop + chuteH,
+      );
       ctx.stroke();
       ctx.strokeStyle = "rgba(255,255,255,0.4)";
       for (let i = 1; i < 4; i++) {
@@ -356,7 +408,12 @@ function drawSpacecraft(ctx, stagesArr, pxPerMeter, opts = {}) {
         const sx = -chuteW / 2 + chuteW * t;
         ctx.beginPath();
         ctx.moveTo(sx, chuteTop + chuteH);
-        ctx.quadraticCurveTo(sx + sway * (1 - t), chuteTop + chuteH * 0.2, sx + sway * 0.5, chuteTop + chuteH * 0.6);
+        ctx.quadraticCurveTo(
+          sx + sway * (1 - t),
+          chuteTop + chuteH * 0.2,
+          sx + sway * 0.5,
+          chuteTop + chuteH * 0.6,
+        );
         ctx.stroke();
       }
     } else if (chuteState === "squidding") {
@@ -380,7 +437,12 @@ function drawSpacecraft(ctx, stagesArr, pxPerMeter, opts = {}) {
         const tflap = Math.sin(time * 8 + i * 1.2) * 3 * s;
         ctx.beginPath();
         ctx.moveTo(tx, streamTop + streamH);
-        ctx.quadraticCurveTo(tx + tflap, streamTop + streamH * 1.3, tx + tflap * 2, streamTop + streamH * 1.6);
+        ctx.quadraticCurveTo(
+          tx + tflap,
+          streamTop + streamH * 1.3,
+          tx + tflap * 2,
+          streamTop + streamH * 1.6,
+        );
         ctx.stroke();
       }
     }
@@ -389,19 +451,31 @@ function drawSpacecraft(ctx, stagesArr, pxPerMeter, opts = {}) {
   if (contrailIntensity > 0.01 || mach > 1) {
     const trailDX = Math.sin(contrailAngle);
     const trailDY = -Math.cos(contrailAngle);
-    const currentTank = currentStage < stagesArr.length ? TANK_SIZES[stagesArr[currentStage].tankSize] : null;
+    const currentTank = currentStage < stagesArr.length
+      ? TANK_SIZES[stagesArr[currentStage].tankSize]
+      : null;
     const halfW = currentTank ? currentTank.width / 2 * s : 8 * s;
     const originY = currentTank ? stageData[currentStage]?.topY ?? capH : capH;
     if (contrailIntensity > 0.01) {
       const contrailLen = mach * 20 * s;
-      for (const side of [
-        -1,
-        1
-      ]) {
+      for (
+        const side of [
+          -1,
+          1,
+        ]
+      ) {
         const ox = side * halfW;
         const oy = originY;
-        const grad = ctx.createLinearGradient(ox, oy, ox + trailDX * contrailLen, oy + trailDY * contrailLen);
-        grad.addColorStop(0, `rgba(255,255,255,${(contrailIntensity * 0.5).toFixed(3)})`);
+        const grad = ctx.createLinearGradient(
+          ox,
+          oy,
+          ox + trailDX * contrailLen,
+          oy + trailDY * contrailLen,
+        );
+        grad.addColorStop(
+          0,
+          `rgba(255,255,255,${(contrailIntensity * 0.5).toFixed(3)})`,
+        );
         grad.addColorStop(1, "rgba(255,255,255,0)");
         ctx.strokeStyle = grad;
         ctx.lineWidth = 1.5;
@@ -417,14 +491,23 @@ function drawSpacecraft(ctx, stagesArr, pxPerMeter, opts = {}) {
       const coneLen = mach * 30 * s;
       const wingAngle = Math.PI / 2 - halfAngle;
       const cosW = Math.cos(wingAngle), sinW = Math.sin(wingAngle);
-      for (const side of [
-        -1,
-        1
-      ]) {
-        const wx = side === 1 ? trailDX * cosW - trailDY * sinW : trailDX * cosW + trailDY * sinW;
-        const wy = side === 1 ? trailDX * sinW + trailDY * cosW : -trailDX * sinW + trailDY * cosW;
+      for (
+        const side of [
+          -1,
+          1,
+        ]
+      ) {
+        const wx = side === 1
+          ? trailDX * cosW - trailDY * sinW
+          : trailDX * cosW + trailDY * sinW;
+        const wy = side === 1
+          ? trailDX * sinW + trailDY * cosW
+          : -trailDX * sinW + trailDY * cosW;
         const grad = ctx.createLinearGradient(0, 0, wx * coneLen, wy * coneLen);
-        grad.addColorStop(0, `rgba(255,255,255,${(shockIntensity * 0.6).toFixed(3)})`);
+        grad.addColorStop(
+          0,
+          `rgba(255,255,255,${(shockIntensity * 0.6).toFixed(3)})`,
+        );
         grad.addColorStop(1, "rgba(255,255,255,0)");
         ctx.strokeStyle = grad;
         ctx.lineWidth = 1;
@@ -476,18 +559,22 @@ function drawSpacecraft(ctx, stagesArr, pxPerMeter, opts = {}) {
     if (showLabel) {
       ctx.save();
       ctx.fillStyle = "rgba(255,255,255,0.5)";
-      ctx.font = `${Math.max(8, 10 * s)}px "Share Tech Mono"`;
+      ctx.font = `${Math.max(11, 13 * s)}px "Share Tech Mono"`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(stage.tankSize, 0, topY + tankH / 2);
       ctx.restore();
     }
-    const fuelFrac = fuelFractions ? fuelFractions[i] : stage.fuel != null ? stage.fuel / stage.maxFuel : 1;
+    const fuelFrac = fuelFractions
+      ? fuelFractions[i]
+      : stage.fuel != null
+      ? stage.fuel / stage.maxFuel
+      : 1;
     if (fuelFrac > 0 && fuelFrac < 1) {
       ctx.strokeStyle = "rgba(255,255,255,0.5)";
       ctx.setLineDash([
         3,
-        3
+        3,
       ]);
       const fuelY = topY + tankH * (1 - fuelFrac);
       ctx.beginPath();
@@ -496,8 +583,17 @@ function drawSpacecraft(ctx, stagesArr, pxPerMeter, opts = {}) {
       ctx.stroke();
       ctx.setLineDash([]);
     }
-    ctx.strokeStyle = "#fff";
-    ctx.strokeRect(-tankW / 2 - 3, topY - 2, tankW + 6, 3);
+    const ringScale = Math.min(1, s / 3);
+    if (ringScale >= 0.5) {
+      const ringOver = 3 * ringScale, ringH = 3 * ringScale;
+      ctx.strokeStyle = "#fff";
+      ctx.strokeRect(
+        -tankW / 2 - ringOver,
+        topY - ringH * 2 / 3,
+        tankW + ringOver * 2,
+        ringH,
+      );
+    }
     const engW = 4 * s;
     const centers = engineXPositions(stage.engines, tankW, engW);
     for (const cx of centers) {
@@ -511,7 +607,10 @@ function drawSpacecraft(ctx, stagesArr, pxPerMeter, opts = {}) {
       ctx.lineTo(ex + engW, topY + tankH);
       ctx.closePath();
       ctx.stroke();
-      if (isActive && throttle > 0 && stage.fuel > 0 && flightState !== "prelaunch") {
+      if (
+        isActive && throttle > 0 && stage.fuel > 0 &&
+        flightState !== "prelaunch"
+      ) {
         const glowLen = (15 + Math.random() * 15) * throttle * s;
         ctx.strokeStyle = `rgba(255,255,255,${0.5 + throttle * 0.5})`;
         ctx.lineWidth = 1;
@@ -524,11 +623,20 @@ function drawSpacecraft(ctx, stagesArr, pxPerMeter, opts = {}) {
     }
     if (stage.hasLandingGear && i === currentStage) {
       ctx.lineWidth = 1;
-      for (const side of [
-        -1,
-        1
-      ]) {
-        const g = landingGearGeometry(side, tankW, nozzleY, engH, s, gearAnimation);
+      for (
+        const side of [
+          -1,
+          1,
+        ]
+      ) {
+        const g = landingGearGeometry(
+          side,
+          tankW,
+          nozzleY,
+          engH,
+          s,
+          gearAnimation,
+        );
         ctx.strokeStyle = "#fff";
         ctx.beginPath();
         ctx.moveTo(g.legAttach.x, g.legAttach.y);
@@ -548,11 +656,23 @@ function drawSpacecraft(ctx, stagesArr, pxPerMeter, opts = {}) {
   }
   if (rcsActive && (rcsActive.forward || rcsActive.right || rcsActive.rotate)) {
     const capsuleOnly = currentStage >= stagesArr.length;
-    const capW2 = capsuleOnly ? 16 * s : TANK_SIZES[stagesArr[stagesArr.length - 1].tankSize].width * s;
+    const capW2 = capsuleOnly
+      ? 16 * s
+      : TANK_SIZES[stagesArr[stagesArr.length - 1].tankSize].width * s;
     const topHalfW = capW2 / 3;
-    const bottomHalfW = capsuleOnly ? capW2 / 2 : TANK_SIZES[stagesArr[currentStage].tankSize].width * s / 2;
+    const bottomHalfW = capsuleOnly
+      ? capW2 / 2
+      : TANK_SIZES[stagesArr[currentStage].tankSize].width * s / 2;
     const bottomY = capsuleOnly ? capH - 3 * s : scanY - 8 * s;
-    const jets = rcsJetPositions(rcsActive.forward, rcsActive.right, rcsActive.rotate, capH, bottomY, topHalfW, bottomHalfW);
+    const jets = rcsJetPositions(
+      rcsActive.forward,
+      rcsActive.right,
+      rcsActive.rotate,
+      capH,
+      bottomY,
+      topHalfW,
+      bottomHalfW,
+    );
     for (const j of jets) {
       const len = (4 + Math.random() * 4) * s;
       const half = 1 * s;
@@ -580,7 +700,9 @@ function drawPlanet(ctx, opts) {
   ctx.beginPath();
   ctx.arc(0, 0, planetScreenR, 0, Math.PI * 2);
   ctx.stroke();
-  const altAbovePad = opts.simX !== void 0 && opts.simY !== void 0 ? Math.sqrt(opts.simX ** 2 + opts.simY ** 2) - PLANET_RADIUS : Infinity;
+  const altAbovePad = opts.simX !== void 0 && opts.simY !== void 0
+    ? Math.sqrt(opts.simX ** 2 + opts.simY ** 2) - PLANET_RADIUS
+    : Infinity;
   if (altAbovePad < 2e3 || opts.forcePad) {
     const padR = PLANET_RADIUS * s;
     ctx.strokeStyle = "#fff";
@@ -721,7 +843,7 @@ function addStage() {
     fuel: 0,
     maxFuel: 0,
     dryMass: 0,
-    thrust: 0
+    thrust: 0,
   };
   recomputeStage(s);
   stages.unshift(s);
@@ -748,8 +870,12 @@ function renderStageList() {
       "S",
       "M",
       "L",
-      "XL"
-    ].map((sz) => `<button class="tank-option${s.tankSize === sz ? " active" : ""}" onclick="setStageTank(${i}, '${sz}')">${sz}</button>`).join("");
+      "XL",
+    ].map((sz) =>
+      `<button class="tank-option${
+        s.tankSize === sz ? " active" : ""
+      }" onclick="setStageTank(${i}, '${sz}')">${sz}</button>`
+    ).join("");
     div.innerHTML = `
       <div class="stage-header">
         <span class="drag-handle">\u283F</span>
@@ -772,8 +898,12 @@ function renderStageList() {
         <div class="config-row">
           <label>Landing Gear</label>
           <div class="tank-options">
-            <button class="tank-option${!s.hasLandingGear ? " active" : ""}" onclick="setStageGear(${i}, false)">OFF</button>
-            <button class="tank-option${s.hasLandingGear ? " active" : ""}" onclick="setStageGear(${i}, true)">ON</button>
+            <button class="tank-option${
+      !s.hasLandingGear ? " active" : ""
+    }" onclick="setStageGear(${i}, false)">OFF</button>
+            <button class="tank-option${
+      s.hasLandingGear ? " active" : ""
+    }" onclick="setStageGear(${i}, true)">ON</button>
           </div>
         </div>
         <div class="stage-stats"></div>
@@ -787,12 +917,16 @@ function renderStageList() {
     div.addEventListener("dragend", () => {
       div.classList.remove("dragging");
       dragFromIndex = null;
-      el.querySelectorAll(".stage-item").forEach((d) => d.classList.remove("drag-over"));
+      el.querySelectorAll(".stage-item").forEach((d) =>
+        d.classList.remove("drag-over")
+      );
     });
     div.addEventListener("dragover", (e) => {
       e.preventDefault();
       e.dataTransfer.dropEffect = "move";
-      el.querySelectorAll(".stage-item").forEach((d) => d.classList.remove("drag-over"));
+      el.querySelectorAll(".stage-item").forEach((d) =>
+        d.classList.remove("drag-over")
+      );
       if (dragFromIndex !== null && dragFromIndex !== i) {
         div.classList.add("drag-over");
       }
@@ -823,19 +957,25 @@ function renderStageList() {
     const stageDv = EXHAUST_VEL * Math.log(m0 / m1);
     const tw = s.thrust / (m0 * SURFACE_G);
     dv += stageDv;
-    const card = el.querySelector(`.stage-item[data-index="${i}"] .stage-stats`);
+    const card = el.querySelector(
+      `.stage-item[data-index="${i}"] .stage-stats`,
+    );
     if (card) {
       const dryMass = s.totalMass + mAbove;
       card.innerHTML = `
         <span class="stat">Fuel:</span> <span class="val">${s.fuel} kg</span>
         <span class="stat">Dry Mass:</span> <span class="val">${dryMass.toLocaleString()} kg</span>
-        <span class="stat">\u0394v:</span> <span class="val">${Math.round(stageDv).toLocaleString()} m/s</span>
+        <span class="stat">\u0394v:</span> <span class="val">${
+        Math.round(stageDv).toLocaleString()
+      } m/s</span>
         <span class="stat">T/W:</span> <span class="val">${tw.toFixed(2)}</span>
       `;
     }
   }
-  document.getElementById("total-mass").textContent = totalMass.toLocaleString() + " kg";
-  document.getElementById("total-dv").textContent = Math.round(dv).toLocaleString() + " m/s";
+  document.getElementById("total-mass").textContent =
+    totalMass.toLocaleString() + " kg";
+  document.getElementById("total-dv").textContent =
+    Math.round(dv).toLocaleString() + " m/s";
   document.getElementById("total-stages").textContent = String(stages.length);
 }
 var prevCanvas = document.getElementById("staging-preview");
@@ -868,7 +1008,7 @@ function updatePreview() {
   prevCtx.translate(W / 2, (H - totalH) / 2);
   drawSpacecraft(prevCtx, stages, s, {
     currentStage: 0,
-    showLabel: true
+    showLabel: true,
   });
   prevCtx.restore();
 }
@@ -909,7 +1049,7 @@ var SIM_SPEEDS = [
   2,
   10,
   20,
-  50
+  50,
 ];
 var _simSpeed = 1;
 function getSimSpeed() {
@@ -956,17 +1096,21 @@ function startFlight() {
   _resizeCanvas?.();
   setPaused(false);
   setZoomLevel(1);
+  setSimSpeed(1);
   document.getElementById("pause-overlay").classList.remove("show");
+  document.getElementById("notification").classList.remove("show");
+  document.getElementById("zoom-indicator").classList.remove("show");
   document.getElementById("sim-speed-indicator").style.display = "none";
   setSavedStages(stages.map((s) => ({
-    ...s
+    ...s,
   })));
   const flightStages = stages.map((s) => ({
     ...s,
     fuel: s.fuel,
-    maxFuel: s.fuel
+    maxFuel: s.fuel,
   }));
-  const nozzleOffset_m = spacecraftTotalHeight(flightStages, 0) - spacecraftComOffset(flightStages, 0, 1);
+  const nozzleOffset_m = spacecraftTotalHeight(flightStages, 0) -
+    spacecraftComOffset(flightStages, 0, 1);
   const padY = PLANET_RADIUS + nozzleOffset_m;
   const newSim = {
     x: 0,
@@ -983,7 +1127,7 @@ function startFlight() {
     rcsActive: {
       forward: 0,
       right: 0,
-      rotate: 0
+      rotate: 0,
     },
     debris: [],
     jettisoned: [],
@@ -994,7 +1138,7 @@ function startFlight() {
       vy: -Math.sqrt(MU / SATELLITE_ORBIT_RADIUS),
       alive: true,
       rot: 0,
-      rotV: 0
+      rotV: 0,
     },
     time: 0,
     maxAlt: 0,
@@ -1017,8 +1161,8 @@ function startFlight() {
       lagrangeL2: false,
       lagrangeL3: false,
       lagrangeL4: false,
-      lagrangeL5: false
-    }
+      lagrangeL5: false,
+    },
   };
   setSim(newSim);
   renderHUDStages();
@@ -1053,10 +1197,15 @@ function updateSim(dt) {
     s.time += dt;
     const moon2 = getMoonPos(s.time);
     const moonTerrainR2 = MOON_RADIUS + getMoonTerrainHeight(s.moonLandAngle);
-    s.x = moon2.x + Math.sin(s.moonLandAngle) * moonTerrainR2;
-    s.y = moon2.y + Math.cos(s.moonLandAngle) * moonTerrainR2;
-    s.vx = -MOON_ORBIT_RADIUS * MOON_ANGULAR_VEL * Math.sin(MOON_ANGULAR_VEL * s.time);
-    s.vy = MOON_ORBIT_RADIUS * MOON_ANGULAR_VEL * Math.cos(MOON_ANGULAR_VEL * s.time);
+    const lockNozzleOffset_m = spacecraftTotalHeight(s.stages, s.currentStage) -
+      spacecraftComOffset(s.stages, s.currentStage, 1);
+    const lockR = moonTerrainR2 + lockNozzleOffset_m;
+    s.x = moon2.x + Math.sin(s.moonLandAngle) * lockR;
+    s.y = moon2.y + Math.cos(s.moonLandAngle) * lockR;
+    s.vx = -MOON_ORBIT_RADIUS * MOON_ANGULAR_VEL *
+      Math.sin(MOON_ANGULAR_VEL * s.time);
+    s.vy = MOON_ORBIT_RADIUS * MOON_ANGULAR_VEL *
+      Math.cos(MOON_ANGULAR_VEL * s.time);
     updateHUD();
     return;
   }
@@ -1084,7 +1233,10 @@ function updateSim(dt) {
   for (let i = s.currentStage; i < s.stages.length; i++) {
     totalMass += s.stages[i].dryMass + s.stages[i].fuel;
   }
-  if (s.flightState === "staging" && s.currentStage < s.stages.length && s.throttle > 0) {
+  if (
+    s.flightState === "staging" && s.currentStage < s.stages.length &&
+    s.throttle > 0
+  ) {
     const stage = s.stages[s.currentStage];
     if (stage.fuel > 0) {
       const thrustMag = stage.thrust * s.throttle;
@@ -1099,7 +1251,8 @@ function updateSim(dt) {
         for (let ci = s.currentStage; ci < s.stages.length; ci++) {
           const ct = TANK_SIZES[s.stages[ci].tankSize];
           const stH = ct.height * 0.3 + 8;
-          comOff += (scan - stH / 2) * (s.stages[ci].dryMass + s.stages[ci].fuel);
+          comOff += (scan - stH / 2) *
+            (s.stages[ci].dryMass + s.stages[ci].fuel);
           comM += s.stages[ci].dryMass + s.stages[ci].fuel;
           scan -= stH;
         }
@@ -1124,7 +1277,7 @@ function updateSim(dt) {
             vy: -tdy * (80 + Math.random() * 60) + (Math.random() - 0.5) * 20,
             life: 0.5 + Math.random() * 0.5,
             maxLife: 0.5 + Math.random() * 0.5,
-            size: 2 + Math.random() * 3
+            size: 2 + Math.random() * 3,
           });
         }
       }
@@ -1162,7 +1315,10 @@ function updateSim(dt) {
     s.angularVel *= 0.95;
     s.angle += s.angularVel * dt;
   }
-  if (s.flightState === "staging" || s.flightState === "freefall" || s.flightState === "landing") {
+  if (
+    s.flightState === "staging" || s.flightState === "freefall" ||
+    s.flightState === "landing"
+  ) {
     const cosR = Math.cos(s.angle);
     const sinR = Math.sin(s.angle);
     const axisX = sinR, axisY = cosR;
@@ -1192,17 +1348,21 @@ function updateSim(dt) {
     }
     s.vx += transX * rcsThrustAcc * dt;
     s.vy += transY * rcsThrustAcc * dt;
-    const rcsDir = keys["ArrowLeft"] || keys["KeyQ"] ? -1 : keys["ArrowRight"] || keys["KeyE"] ? 1 : 0;
+    const rcsDir = keys["ArrowLeft"] || keys["KeyQ"]
+      ? -1
+      : keys["ArrowRight"] || keys["KeyE"]
+      ? 1
+      : 0;
     s.rcsActive = {
       forward: rcsForward,
       right: rcsRight,
-      rotate: rcsDir
+      rotate: rcsDir,
     };
   } else {
     s.rcsActive = {
       forward: 0,
       right: 0,
-      rotate: 0
+      rotate: 0,
     };
   }
   if (s.flightState === "prelaunch" || s.flightState === "staging") {
@@ -1325,7 +1485,9 @@ function updateSim(dt) {
   if (nozzleAlt <= 0 && s.flightState !== "prelaunch") {
     const nx = s.x / dist, ny = s.y / dist;
     const radialSpeed = s.vx * nx + s.vy * ny;
-    const speedLimit = s.gearDeployed ? GEAR_LANDING_SPEED_LIMIT : LANDING_SPEED_LIMIT;
+    const speedLimit = s.gearDeployed
+      ? GEAR_LANDING_SPEED_LIMIT
+      : LANDING_SPEED_LIMIT;
     if (radialSpeed < -speedLimit) {
       s.crashed = true;
       endFlight(false);
@@ -1339,7 +1501,9 @@ function updateSim(dt) {
       if (Math.max(0, radialSpeed) === 0 && s.flightState !== "landed") {
         s.angularVel = 0;
         if (s.achievements.moonLanding) s.achievements.returnToEarth = true;
-        const hasFuel = s.stages.some((st) => st.fuel > 0);
+        const hasFuel = s.stages.slice(s.currentStage).some((st) =>
+          st.fuel > 0
+        );
         if (!hasFuel) {
           showNotification("Touchdown!");
           endFlight(true);
@@ -1372,13 +1536,15 @@ function updateSim(dt) {
       }
       const I = totalMassGear * totalHeight_m * totalHeight_m / 12;
       const RESTITUTION = 0.05, FRICTION_MU = 0.6;
-      for (const side of [
-        -1,
-        1
-      ]) {
+      for (
+        const side of [
+          -1,
+          1,
+        ]
+      ) {
         const foot = {
           wx: s.x - axisX * nozzleOffset_m + side * rightX * legSpread_m,
-          wy: s.y - axisY * nozzleOffset_m + side * rightY * legSpread_m
+          wy: s.y - axisY * nozzleOffset_m + side * rightY * legSpread_m,
         };
         const footDist = Math.sqrt(foot.wx * foot.wx + foot.wy * foot.wy);
         const footAngle = Math.atan2(foot.wx, foot.wy);
@@ -1391,7 +1557,8 @@ function updateSim(dt) {
         const footVy = s.vy + s.angularVel * rx;
         const footVn = footVx * nx + footVy * ny;
         const rCrossN = rx * ny - ry * nx;
-        const jNorm = -(1 + RESTITUTION) * footVn / (1 / totalMassGear + rCrossN * rCrossN / I);
+        const jNorm = -(1 + RESTITUTION) * footVn /
+          (1 / totalMassGear + rCrossN * rCrossN / I);
         if (jNorm > 0) {
           s.vx += jNorm * nx / totalMassGear;
           s.vy += jNorm * ny / totalMassGear;
@@ -1407,22 +1574,28 @@ function updateSim(dt) {
   const moonAngleOnSurface = Math.atan2(mdx, mdy);
   const moonTerrainH = getMoonTerrainHeight(moonAngleOnSurface);
   const moonTerrainR = MOON_RADIUS + moonTerrainH;
-  const moonNozzleOffset_m = spacecraftTotalHeight(s.stages, s.currentStage) - spacecraftComOffset(s.stages, s.currentStage, 1);
+  const moonNozzleOffset_m = spacecraftTotalHeight(s.stages, s.currentStage) -
+    spacecraftComOffset(s.stages, s.currentStage, 1);
   const moonAlt = moonDist - moonTerrainR - moonNozzleOffset_m;
   if (moonAlt <= 0 && s.flightState !== "prelaunch") {
     const mnx = mdx / moonDist, mny = mdy / moonDist;
-    const moonVx = -MOON_ORBIT_RADIUS * MOON_ANGULAR_VEL * Math.sin(MOON_ANGULAR_VEL * s.time);
-    const moonVy = MOON_ORBIT_RADIUS * MOON_ANGULAR_VEL * Math.cos(MOON_ANGULAR_VEL * s.time);
+    const moonVx = -MOON_ORBIT_RADIUS * MOON_ANGULAR_VEL *
+      Math.sin(MOON_ANGULAR_VEL * s.time);
+    const moonVy = MOON_ORBIT_RADIUS * MOON_ANGULAR_VEL *
+      Math.cos(MOON_ANGULAR_VEL * s.time);
     const relVx = s.vx - moonVx, relVy = s.vy - moonVy;
     const radialSpeed = relVx * mnx + relVy * mny;
-    const moonSpeedLimit = s.gearDeployed ? GEAR_LANDING_SPEED_LIMIT : LANDING_SPEED_LIMIT;
+    const moonSpeedLimit = s.gearDeployed
+      ? GEAR_LANDING_SPEED_LIMIT
+      : LANDING_SPEED_LIMIT;
     if (radialSpeed < -moonSpeedLimit) {
       s.crashed = true;
       endFlight(false);
     } else {
       s.x = moon.x + mnx * (moonTerrainR + moonNozzleOffset_m);
       s.y = moon.y + mny * (moonTerrainR + moonNozzleOffset_m);
-      const tanVx = relVx - radialSpeed * mnx, tanVy = relVy - radialSpeed * mny;
+      const tanVx = relVx - radialSpeed * mnx,
+        tanVy = relVy - radialSpeed * mny;
       s.vx = moonVx + Math.max(0, radialSpeed) * mnx + tanVx;
       s.vy = moonVy + Math.max(0, radialSpeed) * mny + tanVy;
       if (Math.max(0, radialSpeed) === 0 && s.flightState !== "landed") {
@@ -1453,16 +1626,20 @@ function updateSim(dt) {
         totalMassGearMoon += s.stages[i].dryMass + s.stages[i].fuel;
       }
       const I_moon = totalMassGearMoon * totalHeight_m * totalHeight_m / 12;
-      const moonVx = -MOON_ORBIT_RADIUS * MOON_ANGULAR_VEL * Math.sin(MOON_ANGULAR_VEL * s.time);
-      const moonVy = MOON_ORBIT_RADIUS * MOON_ANGULAR_VEL * Math.cos(MOON_ANGULAR_VEL * s.time);
+      const moonVx = -MOON_ORBIT_RADIUS * MOON_ANGULAR_VEL *
+        Math.sin(MOON_ANGULAR_VEL * s.time);
+      const moonVy = MOON_ORBIT_RADIUS * MOON_ANGULAR_VEL *
+        Math.cos(MOON_ANGULAR_VEL * s.time);
       const RESTITUTION_MOON = 0.05, FRICTION_MU_MOON = 0.6;
-      for (const side of [
-        -1,
-        1
-      ]) {
+      for (
+        const side of [
+          -1,
+          1,
+        ]
+      ) {
         const foot = {
           wx: s.x - axisX * moonNozzleOffset_m + side * rightX * legSpread_m,
-          wy: s.y - axisY * moonNozzleOffset_m + side * rightY * legSpread_m
+          wy: s.y - axisY * moonNozzleOffset_m + side * rightY * legSpread_m,
         };
         const fdx = foot.wx - moon.x, fdy = foot.wy - moon.y;
         const footMoonDist = Math.sqrt(fdx * fdx + fdy * fdy);
@@ -1478,13 +1655,18 @@ function updateSim(dt) {
         const footVt = footVx * tx + footVy * ty;
         const rCrossN = rx * ny - ry * nx;
         const rCrossT = rx * ty - ry * tx;
-        const jNorm = -(1 + RESTITUTION_MOON) * footVn / (1 / totalMassGearMoon + rCrossN * rCrossN / I_moon);
+        const jNorm = -(1 + RESTITUTION_MOON) * footVn /
+          (1 / totalMassGearMoon + rCrossN * rCrossN / I_moon);
         if (jNorm > 0) {
           s.vx += jNorm * nx / totalMassGearMoon;
           s.vy += jNorm * ny / totalMassGearMoon;
           s.angularVel -= rCrossN * jNorm / I_moon;
-          const jFricUnclamped = -footVt / (1 / totalMassGearMoon + rCrossT * rCrossT / I_moon);
-          const jFric = Math.max(-FRICTION_MU_MOON * jNorm, Math.min(FRICTION_MU_MOON * jNorm, jFricUnclamped));
+          const jFricUnclamped = -footVt /
+            (1 / totalMassGearMoon + rCrossT * rCrossT / I_moon);
+          const jFric = Math.max(
+            -FRICTION_MU_MOON * jNorm,
+            Math.min(FRICTION_MU_MOON * jNorm, jFricUnclamped),
+          );
           s.vx += jFric * tx / totalMassGearMoon;
           s.vy += jFric * ty / totalMassGearMoon;
           s.angularVel -= rCrossT * jFric / I_moon;
@@ -1495,13 +1677,18 @@ function updateSim(dt) {
     }
   }
   const orb = computeOrbitalElements(s.x, s.y, s.vx, s.vy);
-  if (orb.pe > ATMOSPHERE_HEIGHT && orb.ap > ATMOSPHERE_HEIGHT && !s.achievements.orbitAchieved) {
+  if (
+    orb.pe > ATMOSPHERE_HEIGHT && orb.ap > ATMOSPHERE_HEIGHT &&
+    !s.achievements.orbitAchieved
+  ) {
     s.achievements.orbitAchieved = true;
     showNotification("Orbit achieved!");
   }
   if (!s.achievements.lunarOrbit) {
-    const moonVxOr = -MOON_ORBIT_RADIUS * MOON_ANGULAR_VEL * Math.sin(MOON_ANGULAR_VEL * s.time);
-    const moonVyOr = MOON_ORBIT_RADIUS * MOON_ANGULAR_VEL * Math.cos(MOON_ANGULAR_VEL * s.time);
+    const moonVxOr = -MOON_ORBIT_RADIUS * MOON_ANGULAR_VEL *
+      Math.sin(MOON_ANGULAR_VEL * s.time);
+    const moonVyOr = MOON_ORBIT_RADIUS * MOON_ANGULAR_VEL *
+      Math.cos(MOON_ANGULAR_VEL * s.time);
     const moonRelVx = s.vx - moonVxOr, moonRelVy = s.vy - moonVyOr;
     const moonOrbR = Math.sqrt((s.x - moon.x) ** 2 + (s.y - moon.y) ** 2);
     const moonRelV2 = moonRelVx ** 2 + moonRelVy ** 2;
@@ -1509,7 +1696,12 @@ function updateSim(dt) {
     if (moonOrbEnergy < 0) {
       const moonSMA = -MOON_MU / (2 * moonOrbEnergy);
       const moonH = (s.x - moon.x) * moonRelVy - (s.y - moon.y) * moonRelVx;
-      const moonEcc = Math.sqrt(Math.max(0, 1 + 2 * moonOrbEnergy * moonH * moonH / (MOON_MU * MOON_MU)));
+      const moonEcc = Math.sqrt(
+        Math.max(
+          0,
+          1 + 2 * moonOrbEnergy * moonH * moonH / (MOON_MU * MOON_MU),
+        ),
+      );
       const moonPe = moonSMA * (1 - moonEcc) - MOON_RADIUS;
       if (moonPe > 0) {
         s.achievements.lunarOrbit = true;
@@ -1522,7 +1714,9 @@ function updateSim(dt) {
     const achKey = "lagrange" + key;
     if (!s.achievements[achKey]) {
       const dx = s.x - point.x, dy = s.y - point.y;
-      if (dx * dx + dy * dy < LAGRANGE_CAPTURE_RADIUS * LAGRANGE_CAPTURE_RADIUS) {
+      if (
+        dx * dx + dy * dy < LAGRANGE_CAPTURE_RADIUS * LAGRANGE_CAPTURE_RADIUS
+      ) {
         s.achievements[achKey] = true;
         showAchievement(key + " Lagrange Point!");
       }
@@ -1547,7 +1741,7 @@ function computeOrbitalElements(x, y, vx, vy) {
       ap: Infinity,
       pe: r - PLANET_RADIUS,
       sma: Infinity,
-      ecc: 2
+      ecc: 2,
     };
   }
   const a = -MU / (2 * E);
@@ -1558,7 +1752,7 @@ function computeOrbitalElements(x, y, vx, vy) {
     pe: a * (1 - ecc) - PLANET_RADIUS,
     sma: a,
     ecc,
-    h
+    h,
   };
 }
 function activateNextStage() {
@@ -1581,7 +1775,7 @@ function activateNextStage() {
       rotV: (Math.random() - 0.5) * 1.5,
       life: 30,
       tankSize: jetStage.tankSize,
-      engines: jetStage.engines
+      engines: jetStage.engines,
     });
     for (let i = 0; i < 3; i++) {
       s.debris.push({
@@ -1592,7 +1786,7 @@ function activateNextStage() {
         rot: 0,
         rotV: (Math.random() - 0.5) * 5,
         life: 2,
-        size: 2 + Math.random() * 2
+        size: 2 + Math.random() * 2,
       });
     }
     s.currentStage++;
@@ -1629,14 +1823,19 @@ function activateNextStage() {
 }
 function toggleLandingGear() {
   const s = sim;
-  if (s.flightState !== "staging" && s.flightState !== "freefall" && s.flightState !== "prelaunch") return;
+  if (
+    s.flightState !== "staging" && s.flightState !== "freefall" &&
+    s.flightState !== "prelaunch"
+  ) return;
   if (s.currentStage >= s.stages.length) return;
   if (!s.stages[s.currentStage].hasLandingGear) {
     showNotification("No landing gear on this stage");
     return;
   }
   s.gearDeployed = !s.gearDeployed;
-  showNotification(s.gearDeployed ? "Landing gear deployed" : "Landing gear retracted");
+  showNotification(
+    s.gearDeployed ? "Landing gear deployed" : "Landing gear retracted",
+  );
   renderHUDStages();
 }
 function showNotification(text) {
@@ -1665,7 +1864,7 @@ function spawnSatelliteDebris(x, y, vx, vy, count) {
       rot: Math.random() * Math.PI * 2,
       rotV: (Math.random() - 0.5) * 4,
       life: 15 + Math.random() * 15,
-      size: 2 + Math.random() * 5
+      size: 2 + Math.random() * 5,
     });
   }
 }
@@ -1679,72 +1878,90 @@ function endFlight(success) {
   if (!success) {
     title.textContent = "Impact!";
     title.style.color = "var(--danger)";
-    subtitle.textContent = "Your spacecraft hit the surface too hard. Deploy the parachute earlier or reduce speed before landing!";
+    subtitle.textContent =
+      "Your spacecraft hit the surface too hard. Deploy the parachute earlier or reduce speed before landing!";
   } else if (s.achievements.returnToEarth) {
     title.textContent = "Mission Complete!";
     title.style.color = "var(--success)";
-    subtitle.textContent = "You landed on the Moon and returned safely to Earth!";
+    subtitle.textContent =
+      "You landed on the Moon and returned safely to Earth!";
   } else if (s.achievements.moonLanding) {
     title.textContent = "Safe Landing";
     title.style.color = "var(--success)";
-    subtitle.textContent = "You landed on the Moon but didn't make it home. So close!";
+    subtitle.textContent =
+      "You landed on the Moon but didn't make it home. So close!";
   } else if (s.achievements.orbitAchieved) {
     title.textContent = "Safe Return";
     title.style.color = "var(--success)";
-    subtitle.textContent = "Splashdown! You achieved orbit and returned safely to Earth.";
+    subtitle.textContent =
+      "Splashdown! You achieved orbit and returned safely to Earth.";
   } else {
     title.textContent = "Safe Landing";
     title.style.color = "var(--fuel-color)";
-    subtitle.textContent = s.stages.some((st) => st.fuel > 0) ? "Your capsule landed safely, but never reached orbit." : "Your capsule landed safely, but never reached orbit. Add more stages!";
+    subtitle.textContent = s.stages.some((st) => st.fuel > 0)
+      ? "Your capsule landed safely, but never reached orbit."
+      : "Your capsule landed safely, but never reached orbit. Add more stages!";
   }
   const achLabels = [
     [
       "orbitAchieved",
-      "Orbit"
+      "Orbit",
     ],
     [
       "lunarOrbit",
-      "Lunar Orbit"
+      "Lunar Orbit",
     ],
     [
       "moonLanding",
-      "Moon Landing"
+      "Moon Landing",
     ],
     [
       "moonLiftoff",
-      "Moon Liftoff"
+      "Moon Liftoff",
     ],
     [
       "returnToEarth",
-      "Return to Earth"
+      "Return to Earth",
     ],
     [
       "lagrangeL1",
-      "L1"
+      "L1",
     ],
     [
       "lagrangeL2",
-      "L2"
+      "L2",
     ],
     [
       "lagrangeL3",
-      "L3"
+      "L3",
     ],
     [
       "lagrangeL4",
-      "L4"
+      "L4",
     ],
     [
       "lagrangeL5",
-      "L5"
-    ]
+      "L5",
+    ],
   ];
-  const achHTML = achLabels.map(([key, label]) => `<div class="stat-item"><div class="lbl">${label}</div><div class="val" style="font-size:18px">${s.achievements[key] ? "\u2713" : "\u2014"}</div></div>`).join("");
+  const achHTML = achLabels.map(([key, label]) =>
+    `<div class="stat-item"><div class="lbl">${label}</div><div class="val" style="font-size:18pt">${
+      s.achievements[key] ? "\u2713" : "\u2014"
+    }</div></div>`
+  ).join("");
   stats.innerHTML = `
-    <div class="stat-item"><div class="lbl">Max Altitude</div><div class="val">${formatDist(s.maxAlt)}</div></div>
-    <div class="stat-item"><div class="lbl">Max Velocity</div><div class="val">${Math.round(s.maxVel)} m/s</div></div>
-    <div class="stat-item"><div class="lbl">Flight Time</div><div class="val">${formatTime(s.time)}</div></div>
-    <div class="stat-item"><div class="lbl">Stages Used</div><div class="val">${s.currentStage + 1} / ${s.stages.length}</div></div>
+    <div class="stat-item"><div class="lbl">Max Altitude</div><div class="val">${
+    formatDist(s.maxAlt)
+  }</div></div>
+    <div class="stat-item"><div class="lbl">Max Velocity</div><div class="val">${
+    Math.round(s.maxVel)
+  } m/s</div></div>
+    <div class="stat-item"><div class="lbl">Flight Time</div><div class="val">${
+    formatTime(s.time)
+  }</div></div>
+    <div class="stat-item"><div class="lbl">Stages Used</div><div class="val">${
+    Math.min(s.currentStage + 1, s.stages.length)
+  } / ${s.stages.length}</div></div>
     ${achHTML}
   `;
   overlay.classList.add("show");
@@ -1765,9 +1982,13 @@ function restartMission() {
   document.getElementById("end-overlay").classList.remove("show");
   setPaused(false);
   if (animFrame !== null) cancelAnimationFrame(animFrame);
-  stages.splice(0, stages.length, ...savedStages.map((s) => ({
-    ...s
-  })));
+  stages.splice(
+    0,
+    stages.length,
+    ...savedStages.map((s) => ({
+      ...s,
+    })),
+  );
   startFlight();
 }
 function returnToStaging() {
@@ -1805,7 +2026,9 @@ function renderHUDStages() {
     div.className = cls;
     div.innerHTML = `
       <span class="stage-label">${i + 1}</span>
-      <div class="fuel-bar-bg"><div class="fuel-bar ${pct < 20 ? "low" : ""}" style="width:${pct}%"></div></div>
+      <div class="fuel-bar-bg"><div class="fuel-bar ${
+      pct < 20 ? "low" : ""
+    }" style="width:${pct}%"></div></div>
       <span class="fuel-pct">${Math.round(pct)}%</span>
     `;
     el.appendChild(div);
@@ -1814,18 +2037,24 @@ function renderHUDStages() {
   const isLanding = s.flightState === "landing" || s.flightState === "landed";
   chutDiv.className = "stage-hud-item" + (isLanding ? " active" : "");
   chutDiv.innerHTML = `
-    <span class="stage-label" style="font-size:13px;">\u2602</span>
-    <div class="fuel-bar-bg"><div class="fuel-bar" style="width:${isLanding ? 100 : 0}%;background:var(--success);"></div></div>
-    <span class="fuel-pct" style="font-size:9px;">${isLanding ? "OPEN" : "RDY"}</span>
+    <span class="stage-label" style="font-size:13pt;">\u2602</span>
+    <div class="fuel-bar-bg"><div class="fuel-bar" style="width:${
+    isLanding ? 100 : 0
+  }%;background:var(--success);"></div></div>
+    <span class="fuel-pct">${isLanding ? "OPEN" : "RDY"}</span>
   `;
   el.appendChild(chutDiv);
-  if (s.currentStage < s.stages.length && s.stages[s.currentStage].hasLandingGear) {
+  if (
+    s.currentStage < s.stages.length && s.stages[s.currentStage].hasLandingGear
+  ) {
     const gearDiv = document.createElement("div");
     gearDiv.className = "stage-hud-item" + (s.gearDeployed ? " active" : "");
     gearDiv.innerHTML = `
-      <span class="stage-label" style="font-size:11px;">\u22A5</span>
-      <div class="fuel-bar-bg"><div class="fuel-bar" style="width:${s.gearDeployed ? 100 : 0}%;background:var(--success);"></div></div>
-      <span class="fuel-pct" style="font-size:9px;">${s.gearDeployed ? "DOWN" : "UP"}</span>
+      <span class="stage-label" style="font-size:13pt;">\u22A5</span>
+      <div class="fuel-bar-bg"><div class="fuel-bar" style="width:${
+      s.gearDeployed ? 100 : 0
+    }%;background:var(--success);"></div></div>
+      <span class="fuel-pct">${s.gearDeployed ? "DOWN" : "UP"}</span>
     `;
     el.appendChild(gearDiv);
   }
@@ -1840,11 +2069,18 @@ function updateHUD() {
   const tanVx = s.vx - verticalSpeed * nx, tanVy = s.vy - verticalSpeed * ny;
   const horizontalSpeed = Math.sqrt(tanVx * tanVx + tanVy * tanVy);
   document.getElementById("hud-alt").textContent = formatDist(alt);
-  document.getElementById("hud-vv").textContent = (verticalSpeed >= 0 ? "+" : "") + Math.round(verticalSpeed);
-  document.getElementById("hud-vh").textContent = String(Math.round(horizontalSpeed));
+  document.getElementById("hud-vv").textContent =
+    (verticalSpeed >= 0 ? "+" : "") + Math.round(verticalSpeed);
+  document.getElementById("hud-vh").textContent = String(
+    Math.round(horizontalSpeed),
+  );
   const orb = computeOrbitalElements(s.x, s.y, s.vx, s.vy);
-  document.getElementById("hud-ap").textContent = orb.ap === Infinity ? "\u221E" : (orb.ap / 1e3).toFixed(1);
-  document.getElementById("hud-pe").textContent = orb.pe < -PLANET_RADIUS ? "Sub" : (orb.pe / 1e3).toFixed(1);
+  document.getElementById("hud-ap").textContent = orb.ap === Infinity
+    ? "\u221E"
+    : (orb.ap / 1e3).toFixed(1);
+  document.getElementById("hud-pe").textContent = orb.pe < -PLANET_RADIUS
+    ? "Sub"
+    : (orb.pe / 1e3).toFixed(1);
   document.getElementById("hud-time").textContent = formatTime(s.time);
   const machEl = document.getElementById("hud-mach");
   if (alt < ATMOSPHERE_HEIGHT && alt >= 0) {
@@ -1852,34 +2088,46 @@ function updateHUD() {
   } else {
     machEl.textContent = "\u2014";
   }
-  document.getElementById("throttle-fill").style.height = s.throttle * 100 + "%";
-  document.getElementById("throttle-pct").textContent = Math.round(s.throttle * 100) + "%";
+  document.getElementById("throttle-fill").style.height = s.throttle * 100 +
+    "%";
+  document.getElementById("throttle-pct").textContent =
+    Math.round(s.throttle * 100) + "%";
   const altMax = 2e5;
-  const altPct = alt <= 0 ? 0 : Math.min(1, Math.log(1 + alt) / Math.log(1 + altMax));
+  const altPct = alt <= 0
+    ? 0
+    : Math.min(1, Math.log(1 + alt) / Math.log(1 + altMax));
   const atmoPct = Math.log(1 + ATMOSPHERE_HEIGHT) / Math.log(1 + altMax);
   const orbitPct = Math.log(1 + ORBIT_TARGET) / Math.log(1 + altMax);
   document.getElementById("altimeter-fill").style.height = altPct * 100 + "%";
   document.getElementById("altimeter-needle").style.bottom = altPct * 100 + "%";
   document.getElementById("altimeter-atmo").style.bottom = atmoPct * 100 + "%";
-  document.getElementById("altimeter-orbit").style.bottom = orbitPct * 100 + "%";
+  document.getElementById("altimeter-orbit").style.bottom = orbitPct * 100 +
+    "%";
   document.getElementById("altimeter-value").textContent = formatDist(alt);
+  const bars = document.querySelectorAll(".stage-hud-item");
   s.stages.forEach((st, i) => {
-    const bars = document.querySelectorAll(".stage-hud-item");
-    if (!bars[i]) return;
+    const bar_i = s.stages.length - 1 - i;
+    if (!bars[bar_i]) return;
     const pct = st.maxFuel > 0 ? st.fuel / st.maxFuel * 100 : 0;
-    const bar = bars[i].querySelector(".fuel-bar");
-    const pctEl = bars[i].querySelector(".fuel-pct");
+    const item = bars[bar_i];
+    const bar = item.querySelector(".fuel-bar");
+    const pctEl = item.querySelector(".fuel-pct");
     if (bar) {
       bar.style.width = pct + "%";
       bar.className = "fuel-bar" + (pct < 20 ? " low" : "");
     }
     if (pctEl) pctEl.textContent = Math.round(pct) + "%";
-    bars[i].className = "stage-hud-item" + (i === s.currentStage ? " active" : "") + (i < s.currentStage ? " spent" : "");
+    item.className = "stage-hud-item" +
+      (i === s.currentStage ? " active" : "") +
+      (i < s.currentStage ? " spent" : "");
   });
-  document.getElementById("view-mode").textContent = getViewMode() === "spacecraft" ? "Spacecraft View" : "Orbital View";
+  document.getElementById("view-mode").textContent =
+    getViewMode() === "spacecraft" ? "Spacecraft View" : "Orbital View";
 }
 function formatDist(m) {
-  return Math.abs(m) > 1e4 ? (m / 1e3).toFixed(1) + " km" : Math.round(m) + " m";
+  return Math.abs(m) > 1e4
+    ? (m / 1e3).toFixed(1) + " km"
+    : Math.round(m) + " m";
 }
 function formatTime(t) {
   const m = Math.floor(t / 60), sec = Math.floor(t % 60);
@@ -1898,7 +2146,12 @@ function render() {
     renderMinimap();
   } else {
     renderOrbitalView();
-    renderSpacecraftView(minimapCtx, minimapCanvas.width, minimapCanvas.height, true);
+    renderSpacecraftView(
+      minimapCtx,
+      minimapCanvas.width,
+      minimapCanvas.height,
+      true,
+    );
   }
   renderOrientationIndicator();
 }
@@ -1933,10 +2186,12 @@ function renderOrientationIndicator() {
     ctx.strokeStyle = color;
     ctx.fillStyle = color;
     ctx.lineWidth = 1.5;
-    if (dashed) ctx.setLineDash([
-      3,
-      3
-    ]);
+    if (dashed) {
+      ctx.setLineDash([
+        3,
+        3,
+      ]);
+    }
     ctx.beginPath();
     ctx.moveTo(cx, cy);
     ctx.lineTo(ex, ey);
@@ -1951,7 +2206,7 @@ function renderOrientationIndicator() {
     ctx.closePath();
     ctx.fill();
     if (label) {
-      ctx.font = '9px "Share Tech Mono"';
+      ctx.font = '16px "Share Tech Mono"';
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(label, cx + nx * (len + 12), cy + ny * (len + 12));
@@ -1964,11 +2219,28 @@ function renderOrientationIndicator() {
   const moonDist = Math.sqrt(mdx * mdx + mdy * mdy);
   const moonGravMag = MOON_MU / (moonDist * moonDist);
   const planetGravMag = MU / (dist * dist);
-  const moonRelScale = Math.min(0.8, Math.max(0.15, moonGravMag / planetGravMag));
-  drawVector(mdx / moonDist, mdy / moonDist, radius * 0.55 * moonRelScale, "rgba(255,255,255,0.35)", "G\u263D", true);
+  const moonRelScale = Math.min(
+    0.8,
+    Math.max(0.15, moonGravMag / planetGravMag),
+  );
+  drawVector(
+    mdx / moonDist,
+    mdy / moonDist,
+    radius * 0.55 * moonRelScale,
+    "rgba(255,255,255,0.35)",
+    "G\u263D",
+    true,
+  );
   const spd = Math.sqrt(sim.vx * sim.vx + sim.vy * sim.vy);
   if (spd > 0.1) {
-    drawVector(sim.vx / spd, sim.vy / spd, radius * 0.75, "rgba(255,255,255,0.9)", "V", false);
+    drawVector(
+      sim.vx / spd,
+      sim.vy / spd,
+      radius * 0.75,
+      "rgba(255,255,255,0.9)",
+      "V",
+      false,
+    );
   }
   const thrX = Math.sin(sim.angle);
   const thrY = Math.cos(sim.angle);
@@ -1978,16 +2250,24 @@ function renderOrientationIndicator() {
   ctx.arc(cx, cy, 2.5, 0, Math.PI * 2);
   ctx.fill();
 }
-function renderSpacecraftView(ctx = flightCtx, W = flightCanvas.width, H = flightCanvas.height, pip = false) {
+function renderSpacecraftView(
+  ctx = flightCtx,
+  W = flightCanvas.width,
+  H = flightCanvas.height,
+  pip = false,
+) {
   ctx.clearRect(0, 0, W, H);
   if (!sim) return;
   const s = sim;
   const dist = Math.sqrt(s.x * s.x + s.y * s.y);
   const alt = dist - PLANET_RADIUS;
-  const camScale = (alt < 500 ? 3 : alt < 5e3 ? 2 : alt < 5e4 ? 1 : 0.5) * (pip ? 1 : getZoomLevel());
+  const camScale = (alt < 500 ? 3 : alt < 5e3 ? 2 : alt < 5e4 ? 1 : 0.5) *
+    (pip ? 1 : getZoomLevel());
   const pxPerMeter = camScale;
   const worldAngle = Math.atan2(s.x, s.y);
-  const atmoPct = alt >= 0 && alt < ATMOSPHERE_HEIGHT ? 1 - alt / ATMOSPHERE_HEIGHT : 0;
+  const atmoPct = alt >= 0 && alt < ATMOSPHERE_HEIGHT
+    ? 1 - alt / ATMOSPHERE_HEIGHT
+    : 0;
   ctx.save();
   ctx.translate(W / 2, H / 2);
   drawStars(ctx, W, H, s.time, s.x, s.y, atmoPct);
@@ -2000,7 +2280,7 @@ function renderSpacecraftView(ctx = flightCtx, W = flightCanvas.width, H = fligh
     W,
     H,
     simX: s.x,
-    simY: s.y
+    simY: s.y,
   });
   ctx.restore();
   const moonPos = getMoonPos(s.time);
@@ -2019,7 +2299,7 @@ function renderSpacecraftView(ctx = flightCtx, W = flightCanvas.width, H = fligh
     W,
     H,
     moonAltFromSurface: moonRelDist - MOON_RADIUS,
-    simTime: s.time
+    simTime: s.time,
   });
   ctx.restore();
   const sat = s.satellite;
@@ -2037,7 +2317,12 @@ function renderSpacecraftView(ctx = flightCtx, W = flightCanvas.width, H = fligh
         const flameW = flameIntensity * 20 * pxPerMeter;
         ctx.save();
         ctx.translate(satelliteScreenX, satelliteScreenY);
-        const grad = ctx.createLinearGradient(0, 0, tvx * flameLen, tvy * flameLen);
+        const grad = ctx.createLinearGradient(
+          0,
+          0,
+          tvx * flameLen,
+          tvy * flameLen,
+        );
         grad.addColorStop(0, `rgba(255,255,255,${0.9 * flameIntensity})`);
         grad.addColorStop(0.2, `rgba(255,180,60,${0.7 * flameIntensity})`);
         grad.addColorStop(0.6, `rgba(255,80,20,${0.4 * flameIntensity})`);
@@ -2050,14 +2335,20 @@ function renderSpacecraftView(ctx = flightCtx, W = flightCanvas.width, H = fligh
         ctx.closePath();
         ctx.fillStyle = grad;
         ctx.fill();
-        for (const side of [
-          -1,
-          1
-        ]) {
-          const jitter = (0.6 + 0.4 * Math.sin(s.time * 18 + side * 3.7)) * flameIntensity;
+        for (
+          const side of [
+            -1,
+            1,
+          ]
+        ) {
+          const jitter = (0.6 + 0.4 * Math.sin(s.time * 18 + side * 3.7)) *
+            flameIntensity;
           ctx.beginPath();
           ctx.moveTo(0, 0);
-          ctx.lineTo(tvx * flameLen * 0.7 + px * side * flameW * 1.5, tvy * flameLen * 0.7 + py * side * flameW * 1.5);
+          ctx.lineTo(
+            tvx * flameLen * 0.7 + px * side * flameW * 1.5,
+            tvy * flameLen * 0.7 + py * side * flameW * 1.5,
+          );
           ctx.strokeStyle = `rgba(255,120,20,${0.35 * jitter})`;
           ctx.lineWidth = flameW * 0.4;
           ctx.stroke();
@@ -2101,7 +2392,8 @@ function renderSpacecraftView(ctx = flightCtx, W = flightCanvas.width, H = fligh
   });
   const rot = s.angle;
   const comOffset = spacecraftComOffset(s.stages, s.currentStage, pxPerMeter);
-  const chuteDeployed = s.flightState === "landing" || s.flightState === "landed";
+  const chuteDeployed = s.flightState === "landing" ||
+    s.flightState === "landed";
   let chuteState = "none";
   if (chuteDeployed) {
     if (s.flightState === "landed") chuteState = "collapsed";
@@ -2114,7 +2406,9 @@ function renderSpacecraftView(ctx = flightCtx, W = flightCanvas.width, H = fligh
   const contrailMach = spd / SPEED_OF_SOUND;
   const contrailAirDensity = 1.2 * Math.exp(-alt / 8500);
   const contrailDynPressure = 0.5 * contrailAirDensity * spd * spd;
-  const contrailIntensity = alt < ATMOSPHERE_HEIGHT && alt >= 0 && spd > 50 ? Math.min(1, contrailDynPressure / 15e3) : 0;
+  const contrailIntensity = alt < ATMOSPHERE_HEIGHT && alt >= 0 && spd > 50
+    ? Math.min(1, contrailDynPressure / 15e3)
+    : 0;
   ctx.save();
   ctx.rotate(rot);
   ctx.translate(0, -comOffset);
@@ -2129,12 +2423,19 @@ function renderSpacecraftView(ctx = flightCtx, W = flightCanvas.width, H = fligh
     rcsActive: s.rcsActive,
     contrailAngle: chuteAngle,
     contrailIntensity,
-    mach: contrailIntensity > 0.01 || contrailMach > 1 ? contrailMach : 0
+    mach: contrailIntensity > 0.01 || contrailMach > 1 ? contrailMach : 0,
   });
   ctx.restore();
   ctx.restore();
   if (atmoPct > 0 && !pip) {
-    const grad = ctx.createRadialGradient(W / 2, H / 2, H * 0.2, W / 2, H / 2, H * 0.85);
+    const grad = ctx.createRadialGradient(
+      W / 2,
+      H / 2,
+      H * 0.2,
+      W / 2,
+      H / 2,
+      H * 0.85,
+    );
     grad.addColorStop(0, "rgba(255,255,255,0)");
     grad.addColorStop(1, `rgba(255,255,255,${(atmoPct * 0.18).toFixed(3)})`);
     ctx.fillStyle = grad;
@@ -2152,7 +2453,15 @@ function renderOrbitalView() {
   drawStars(ctx, W, H, sim.time * 0.1, sim.x, sim.y);
   ctx.save();
   ctx.translate(W / 2 - sim.x * scale, H / 2 + sim.y * scale);
-  const orbIntercepts = drawOrbitPath(ctx, sim.x, sim.y, sim.vx, sim.vy, scale, "rgba(255,255,255,0.5)");
+  const orbIntercepts = drawOrbitPath(
+    ctx,
+    sim.x,
+    sim.y,
+    sim.vx,
+    sim.vy,
+    scale,
+    "rgba(255,255,255,0.5)",
+  );
   const pr = PLANET_RADIUS * scale;
   ctx.fillStyle = "#000";
   ctx.beginPath();
@@ -2172,7 +2481,7 @@ function renderOrbitalView() {
   ctx.lineWidth = 1;
   ctx.setLineDash([
     5,
-    5
+    5,
   ]);
   ctx.beginPath();
   ctx.arc(0, 0, (PLANET_RADIUS + ORBIT_TARGET) * scale, 0, Math.PI * 2);
@@ -2183,7 +2492,7 @@ function renderOrbitalView() {
     ctx.lineWidth = 1;
     ctx.setLineDash([
       2,
-      6
+      6,
     ]);
     ctx.beginPath();
     ctx.arc(0, 0, SATELLITE_ORBIT_RADIUS * scale, 0, Math.PI * 2);
@@ -2194,7 +2503,7 @@ function renderOrbitalView() {
   ctx.lineWidth = 1;
   ctx.setLineDash([
     4,
-    4
+    4,
   ]);
   ctx.beginPath();
   ctx.arc(0, 0, MOON_ORBIT_RADIUS * scale, 0, Math.PI * 2);
@@ -2230,8 +2539,12 @@ function renderOrbitalView() {
   for (const [name, point] of Object.entries(lagrangePoints)) {
     const lx = point.x * scale, ly = -point.y * scale;
     const achieved = sim.achievements["lagrange" + name];
-    ctx.strokeStyle = achieved ? "rgba(255,255,255,0.8)" : "rgba(255,255,255,0.25)";
-    ctx.fillStyle = achieved ? "rgba(255,255,255,0.8)" : "rgba(255,255,255,0.25)";
+    ctx.strokeStyle = achieved
+      ? "rgba(255,255,255,0.8)"
+      : "rgba(255,255,255,0.25)";
+    ctx.fillStyle = achieved
+      ? "rgba(255,255,255,0.8)"
+      : "rgba(255,255,255,0.25)";
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(lx - 6, ly);
@@ -2239,20 +2552,17 @@ function renderOrbitalView() {
     ctx.moveTo(lx, ly - 6);
     ctx.lineTo(lx, ly + 6);
     ctx.stroke();
-    ctx.font = '9px "Share Tech Mono"';
+    ctx.font = '16px "Share Tech Mono"';
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
     ctx.fillText(name, lx + 8, ly);
   }
   const sx = sim.x * scale, sy = -sim.y * scale;
-  ctx.strokeStyle = "#fff";
+  drawShipMarker(ctx, sx, sy, sim.angle, 7);
+  ctx.strokeStyle = "rgba(255,255,255,0.3)";
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.arc(sx, sy, 4, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.strokeStyle = "rgba(255,255,255,0.3)";
-  ctx.beginPath();
-  ctx.arc(sx, sy, 8, 0, Math.PI * 2);
+  ctx.arc(sx, sy, 11, 0, Math.PI * 2);
   ctx.stroke();
   sim.jettisoned.forEach((j) => {
     ctx.strokeStyle = `rgba(255,255,255,${Math.min(0.6, j.life / 3)})`;
@@ -2304,14 +2614,20 @@ function drawOrbitPath(ctx, x, y, vx, vy, scale, color) {
     ctx.lineTo(ox * scale, -oy * scale);
     if (!moonIntercept) {
       const dtm = Math.abs(d - MOON_ORBIT_RADIUS);
-      if (prevDistToMoonOrbit !== null && dtm < prevDistToMoonOrbit && dtm < MOON_ORBIT_RADIUS * 0.08) {
+      if (
+        prevDistToMoonOrbit !== null && dtm < prevDistToMoonOrbit &&
+        dtm < MOON_ORBIT_RADIUS * 0.08
+      ) {
         moonIntercept = getMoonPos(predTime);
       }
       prevDistToMoonOrbit = dtm;
     }
     if (!satIntercept && sim?.satellite.alive) {
       const dts = Math.abs(d - SATELLITE_ORBIT_RADIUS);
-      if (prevDistToSatOrbit !== null && dts < prevDistToSatOrbit && dts < SATELLITE_ORBIT_RADIUS * 0.04) {
+      if (
+        prevDistToSatOrbit !== null && dts < prevDistToSatOrbit &&
+        dts < SATELLITE_ORBIT_RADIUS * 0.04
+      ) {
         satIntercept = getSatellitePos(predTime);
       }
       prevDistToSatOrbit = dts;
@@ -2320,7 +2636,7 @@ function drawOrbitPath(ctx, x, y, vx, vy, scale, color) {
   ctx.stroke();
   return {
     moonIntercept,
-    satIntercept
+    satIntercept,
   };
 }
 function renderMinimap() {
@@ -2333,7 +2649,15 @@ function renderMinimap() {
   const scale = W * 0.35 / maxDim;
   ctx.save();
   ctx.translate(W / 2, H / 2);
-  const mmIntercepts = drawOrbitPath(ctx, sim.x, sim.y, sim.vx, sim.vy, scale, "rgba(255,255,255,0.35)");
+  const mmIntercepts = drawOrbitPath(
+    ctx,
+    sim.x,
+    sim.y,
+    sim.vx,
+    sim.vy,
+    scale,
+    "rgba(255,255,255,0.35)",
+  );
   const pr = PLANET_RADIUS * scale;
   ctx.fillStyle = "#000";
   ctx.beginPath();
@@ -2352,7 +2676,7 @@ function renderMinimap() {
   ctx.strokeStyle = "rgba(255,255,255,0.15)";
   ctx.setLineDash([
     3,
-    3
+    3,
   ]);
   ctx.beginPath();
   ctx.arc(0, 0, (PLANET_RADIUS + ORBIT_TARGET) * scale, 0, Math.PI * 2);
@@ -2362,7 +2686,7 @@ function renderMinimap() {
     ctx.strokeStyle = "rgba(255,255,255,0.15)";
     ctx.setLineDash([
       1,
-      4
+      4,
     ]);
     ctx.beginPath();
     ctx.arc(0, 0, SATELLITE_ORBIT_RADIUS * scale, 0, Math.PI * 2);
@@ -2372,7 +2696,7 @@ function renderMinimap() {
   ctx.strokeStyle = "rgba(255,255,255,0.1)";
   ctx.setLineDash([
     2,
-    2
+    2,
   ]);
   ctx.beginPath();
   ctx.arc(0, 0, MOON_ORBIT_RADIUS * scale, 0, Math.PI * 2);
@@ -2404,7 +2728,9 @@ function renderMinimap() {
   for (const [name, point] of Object.entries(lpMM)) {
     const lx = point.x * scale, ly = -point.y * scale;
     const achieved = sim.achievements["lagrange" + name];
-    ctx.strokeStyle = achieved ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.2)";
+    ctx.strokeStyle = achieved
+      ? "rgba(255,255,255,0.7)"
+      : "rgba(255,255,255,0.2)";
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(lx - 3, ly);
@@ -2413,12 +2739,7 @@ function renderMinimap() {
     ctx.lineTo(lx, ly + 3);
     ctx.stroke();
   }
-  const sx = sim.x * scale, sy = -sim.y * scale;
-  ctx.strokeStyle = "#fff";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.arc(sx, sy, 3, 0, Math.PI * 2);
-  ctx.stroke();
+  drawShipMarker(ctx, sim.x * scale, -sim.y * scale, sim.angle, 12);
   sim.jettisoned.forEach((j) => {
     ctx.strokeStyle = `rgba(255,255,255,${Math.min(0.5, j.life / 3)})`;
     ctx.beginPath();
@@ -2426,6 +2747,23 @@ function renderMinimap() {
     ctx.stroke();
   });
   drawInterceptMarkers(ctx, mmIntercepts, scale);
+  ctx.restore();
+}
+function drawShipMarker(ctx, sx, sy, angle, size) {
+  ctx.save();
+  ctx.translate(sx, sy);
+  ctx.rotate(angle);
+  ctx.beginPath();
+  ctx.moveTo(0, -size);
+  ctx.lineTo(size * 0.65, size * 0.75);
+  ctx.lineTo(0, size * 0.4);
+  ctx.lineTo(-size * 0.65, size * 0.75);
+  ctx.closePath();
+  ctx.fillStyle = "#fff";
+  ctx.strokeStyle = "#000";
+  ctx.lineWidth = 1;
+  ctx.fill();
+  ctx.stroke();
   ctx.restore();
 }
 function drawInterceptMarkers(ctx, intercepts, scale) {
@@ -2436,7 +2774,7 @@ function drawInterceptMarkers(ctx, intercepts, scale) {
     ctx.lineWidth = 1;
     ctx.setLineDash([
       3,
-      3
+      3,
     ]);
     ctx.beginPath();
     ctx.arc(x * scale, -y * scale, r, 0, Math.PI * 2);
@@ -2449,7 +2787,7 @@ function drawInterceptMarkers(ctx, intercepts, scale) {
     ctx.lineWidth = 1;
     ctx.setLineDash([
       3,
-      3
+      3,
     ]);
     ctx.beginPath();
     ctx.moveTo(x * scale - 6, -y * scale);
@@ -2471,15 +2809,15 @@ function drawStars(ctx, W, H, time, ox = 0, oy = 0, atmoPct = 0) {
         x: 0,
         y: 2e3,
         s: 0.5,
-        b: 1
-      }
+        b: 1,
+      },
     ];
     for (let i = 0; i < 200; i++) {
       starPositions.push({
         x: (Math.random() - 0.5) * 3e3,
         y: (Math.random() - 0.5) * 3e3,
         s: Math.random() * 1.5 + 0.5,
-        b: Math.random() * 0.5 + 0.5
+        b: Math.random() * 0.5 + 0.5,
       });
     }
   }
@@ -2540,7 +2878,7 @@ window.addEventListener("keydown", (e) => {
     e.preventDefault();
     const next = getViewMode() === "spacecraft" ? "orbital" : "spacecraft";
     setViewMode(next);
-    const label = document.querySelector(".minimap-label");
+    const label = document.querySelector("#minimap-container .minimap-label");
     if (label) {
       label.textContent = next === "spacecraft" ? "Orbital Map" : "Spacecraft";
     }
@@ -2565,17 +2903,19 @@ window.addEventListener("keydown", (e) => {
       showSimSpeedIndicator();
     }
   }
-  if ([
-    "Space",
-    "ArrowUp",
-    "ArrowDown",
-    "ArrowLeft",
-    "ArrowRight",
-    "KeyW",
-    "KeyA",
-    "KeyS",
-    "KeyD"
-  ].includes(e.code)) {
+  if (
+    [
+      "Space",
+      "ArrowUp",
+      "ArrowDown",
+      "ArrowLeft",
+      "ArrowRight",
+      "KeyW",
+      "KeyA",
+      "KeyS",
+      "KeyD",
+    ].includes(e.code)
+  ) {
     e.preventDefault();
   }
 });
@@ -2608,7 +2948,7 @@ window.addEventListener("wheel", (e) => {
   }
   setZoomIndicatorTimer(1.5);
 }, {
-  passive: false
+  passive: false,
 });
 
 // src/main.ts

@@ -9,8 +9,6 @@ import {
   GEAR_LANDING_SPEED_LIMIT,
   getLagrangePoints,
   getMoonPos,
-  getMoonTerrainHeight,
-  getPlanetTerrainHeight,
   LAGRANGE_CAPTURE_RADIUS,
   LANDING_SPEED_LIMIT,
   MOON_ANGULAR_VEL,
@@ -45,6 +43,7 @@ import {
   setPaused,
   setSavedStages,
   setSim,
+  setSimSpeed,
   setZoomIndicatorTimer,
   setZoomLevel,
   sim,
@@ -89,7 +88,10 @@ export function startFlight(): void {
   _resizeCanvas?.();
   setPaused(false);
   setZoomLevel(1.0);
+  setSimSpeed(1);
   document.getElementById("pause-overlay")!.classList.remove("show");
+  document.getElementById("notification")!.classList.remove("show");
+  document.getElementById("zoom-indicator")!.classList.remove("show");
   document.getElementById("sim-speed-indicator")!.style.display = "none";
 
   setSavedStages(stages.map((s) => ({ ...s }) as LiveStage));
@@ -195,9 +197,14 @@ export function updateSim(dt: number): void {
   if (s.onMoon && s.flightState === "landed") {
     s.time += dt;
     const moon = getMoonPos(s.time);
-    const moonTerrainR = MOON_RADIUS + getMoonTerrainHeight(s.moonLandAngle);
-    s.x = moon.x + Math.sin(s.moonLandAngle) * moonTerrainR;
-    s.y = moon.y + Math.cos(s.moonLandAngle) * moonTerrainR;
+    // CoM sits one nozzle-offset above the surface so the nozzle/feet rest on
+    // it — must match the touchdown clamp, otherwise the craft snaps half its
+    // height underground the instant it locks.
+    const lockNozzleOffset_m = spacecraftTotalHeight(s.stages, s.currentStage) -
+      spacecraftComOffset(s.stages, s.currentStage, 1);
+    const lockR = MOON_RADIUS + lockNozzleOffset_m;
+    s.x = moon.x + Math.sin(s.moonLandAngle) * lockR;
+    s.y = moon.y + Math.cos(s.moonLandAngle) * lockR;
     s.vx = -MOON_ORBIT_RADIUS * MOON_ANGULAR_VEL *
       Math.sin(MOON_ANGULAR_VEL * s.time);
     s.vy = MOON_ORBIT_RADIUS * MOON_ANGULAR_VEL *
@@ -508,12 +515,12 @@ export function updateSim(dt: number): void {
   s.maxAlt = Math.max(s.maxAlt, newAlt);
   s.maxVel = Math.max(s.maxVel, spd);
 
-  // Planet ground contact
-  const terrainH = getPlanetTerrainHeight(0);
+  // Planet ground contact — the planet is a plain sphere of PLANET_RADIUS,
+  // matching drawPlanet.
   const totalHeight_m = spacecraftTotalHeight(s.stages, s.currentStage);
   const comOffset_m = spacecraftComOffset(s.stages, s.currentStage, 1);
   const nozzleOffset_m = totalHeight_m - comOffset_m;
-  const nozzleAlt = newAlt - terrainH - nozzleOffset_m;
+  const nozzleAlt = newAlt - nozzleOffset_m;
 
   if (nozzleAlt <= 0 && s.flightState !== "prelaunch") {
     const nx = s.x / dist, ny = s.y / dist;
@@ -525,7 +532,7 @@ export function updateSim(dt: number): void {
       s.crashed = true;
       endFlight(false);
     } else {
-      const clampR = PLANET_RADIUS + terrainH + nozzleOffset_m;
+      const clampR = PLANET_RADIUS + nozzleOffset_m;
       s.x = nx * clampR;
       s.y = ny * clampR;
       const tanVx = s.vx - radialSpeed * nx, tanVy = s.vy - radialSpeed * ny;
@@ -534,7 +541,10 @@ export function updateSim(dt: number): void {
       if (Math.max(0, radialSpeed) === 0 && s.flightState !== "landed") {
         s.angularVel = 0;
         if (s.achievements.moonLanding) s.achievements.returnToEarth = true;
-        const hasFuel = s.stages.some((st) => st.fuel > 0);
+        // Only stages still attached count — jettisoned stages' fuel is gone.
+        const hasFuel = s.stages.slice(s.currentStage).some((st) =>
+          st.fuel > 0
+        );
         if (!hasFuel) {
           showNotification("Touchdown!");
           endFlight(true);
@@ -543,7 +553,7 @@ export function updateSim(dt: number): void {
     }
   } else if (nozzleAlt <= 0 && s.flightState === "prelaunch") {
     const nx = s.x / dist, ny = s.y / dist;
-    const clampR = PLANET_RADIUS + terrainH + nozzleOffset_m;
+    const clampR = PLANET_RADIUS + nozzleOffset_m;
     s.x = nx * clampR;
     s.y = ny * clampR;
     const radialSpeed = s.vx * nx + s.vy * ny;
@@ -576,9 +586,7 @@ export function updateSim(dt: number): void {
           wy: s.y - axisY * nozzleOffset_m + side * rightY * legSpread_m,
         };
         const footDist = Math.sqrt(foot.wx * foot.wx + foot.wy * foot.wy);
-        const footAngle = Math.atan2(foot.wx, foot.wy);
-        const footTerrainH = getPlanetTerrainHeight(footAngle);
-        const footAlt = footDist - PLANET_RADIUS - footTerrainH;
+        const footAlt = footDist - PLANET_RADIUS;
         if (footAlt >= 0) continue;
 
         const nx = foot.wx / footDist, ny = foot.wy / footDist;
@@ -602,10 +610,9 @@ export function updateSim(dt: number): void {
     }
   }
 
-  // Moon ground contact
-  const moonAngleOnSurface = Math.atan2(mdx, mdy);
-  const moonTerrainH = getMoonTerrainHeight(moonAngleOnSurface);
-  const moonTerrainR = MOON_RADIUS + moonTerrainH;
+  // Moon ground contact — the moon is a plain sphere of MOON_RADIUS, matching
+  // drawMoon (craters are surface decoration only).
+  const moonTerrainR = MOON_RADIUS;
   const moonNozzleOffset_m = spacecraftTotalHeight(s.stages, s.currentStage) -
     spacecraftComOffset(s.stages, s.currentStage, 1);
   const moonAlt = moonDist - moonTerrainR - moonNozzleOffset_m;
@@ -674,8 +681,7 @@ export function updateSim(dt: number): void {
         };
         const fdx = foot.wx - moon.x, fdy = foot.wy - moon.y;
         const footMoonDist = Math.sqrt(fdx * fdx + fdy * fdy);
-        const footMoonTerrainH = getMoonTerrainHeight(Math.atan2(fdx, fdy));
-        const footMoonAlt = footMoonDist - MOON_RADIUS - footMoonTerrainH;
+        const footMoonAlt = footMoonDist - MOON_RADIUS;
         if (footMoonAlt >= 0) continue;
 
         const nx = fdx / footMoonDist, ny = fdy / footMoonDist;
@@ -987,7 +993,7 @@ function endFlight(success: boolean): void {
     ["lagrangeL5", "L5"],
   ];
   const achHTML = achLabels.map(([key, label]) =>
-    `<div class="stat-item"><div class="lbl">${label}</div><div class="val" style="font-size:18px">${
+    `<div class="stat-item"><div class="lbl">${label}</div><div class="val" style="font-size:18pt">${
       s.achievements[key] ? "✓" : "—"
     }</div></div>`
   ).join("");
@@ -1003,7 +1009,7 @@ function endFlight(success: boolean): void {
     formatTime(s.time)
   }</div></div>
     <div class="stat-item"><div class="lbl">Stages Used</div><div class="val">${
-    s.currentStage + 1
+    Math.min(s.currentStage + 1, s.stages.length)
   } / ${s.stages.length}</div></div>
     ${achHTML}
   `;
@@ -1088,13 +1094,11 @@ export function renderHUDStages(): void {
   const isLanding = s.flightState === "landing" || s.flightState === "landed";
   chutDiv.className = "stage-hud-item" + (isLanding ? " active" : "");
   chutDiv.innerHTML = `
-    <span class="stage-label" style="font-size:13px;">☂</span>
+    <span class="stage-label" style="font-size:13pt;">☂</span>
     <div class="fuel-bar-bg"><div class="fuel-bar" style="width:${
     isLanding ? 100 : 0
   }%;background:var(--success);"></div></div>
-    <span class="fuel-pct" style="font-size:9px;">${
-    isLanding ? "OPEN" : "RDY"
-  }</span>
+    <span class="fuel-pct">${isLanding ? "OPEN" : "RDY"}</span>
   `;
   el.appendChild(chutDiv);
 
@@ -1104,13 +1108,11 @@ export function renderHUDStages(): void {
     const gearDiv = document.createElement("div");
     gearDiv.className = "stage-hud-item" + (s.gearDeployed ? " active" : "");
     gearDiv.innerHTML = `
-      <span class="stage-label" style="font-size:11px;">⊥</span>
+      <span class="stage-label" style="font-size:13pt;">⊥</span>
       <div class="fuel-bar-bg"><div class="fuel-bar" style="width:${
       s.gearDeployed ? 100 : 0
     }%;background:var(--success);"></div></div>
-      <span class="fuel-pct" style="font-size:9px;">${
-      s.gearDeployed ? "DOWN" : "UP"
-    }</span>
+      <span class="fuel-pct">${s.gearDeployed ? "DOWN" : "UP"}</span>
     `;
     el.appendChild(gearDiv);
   }
@@ -1170,18 +1172,21 @@ function updateHUD(): void {
     (orbitPct * 100) + "%";
   document.getElementById("altimeter-value")!.textContent = formatDist(alt);
 
+  // HUD bars are rendered top stage first, so stage i is bar (length - 1 - i).
+  const bars = document.querySelectorAll(".stage-hud-item");
   s.stages.forEach((st, i) => {
-    const bars = document.querySelectorAll(".stage-hud-item");
-    if (!bars[i]) return;
+    const bar_i = s.stages.length - 1 - i;
+    if (!bars[bar_i]) return;
     const pct = st.maxFuel > 0 ? (st.fuel / st.maxFuel * 100) : 0;
-    const bar = bars[i].querySelector(".fuel-bar") as HTMLElement | null;
-    const pctEl = bars[i].querySelector(".fuel-pct");
+    const item = bars[bar_i];
+    const bar = item.querySelector(".fuel-bar") as HTMLElement | null;
+    const pctEl = item.querySelector(".fuel-pct");
     if (bar) {
       bar.style.width = pct + "%";
       bar.className = "fuel-bar" + (pct < 20 ? " low" : "");
     }
     if (pctEl) pctEl.textContent = Math.round(pct) + "%";
-    bars[i].className = "stage-hud-item" +
+    item.className = "stage-hud-item" +
       (i === s.currentStage ? " active" : "") +
       (i < s.currentStage ? " spent" : "");
   });

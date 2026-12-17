@@ -5,11 +5,8 @@ import { assert, assertAlmostEquals, assertEquals } from "jsr:@std/assert";
 import {
   getLagrangePoints,
   getMoonPos,
-  getMoonTerrainHeight,
-  getPlanetTerrainHeight,
   getSatellitePos,
   MOON_ANGULAR_VEL,
-  MOON_CRATERS,
   MOON_MU,
   MOON_ORBIT_RADIUS,
   MOON_RADIUS,
@@ -18,83 +15,6 @@ import {
   SATELLITE_ANGULAR_VEL,
   SATELLITE_ORBIT_RADIUS,
 } from "../constants.ts";
-
-// ── getPlanetTerrainHeight ───────────────────────
-
-Deno.test("getPlanetTerrainHeight: zero at launch site (angle=0)", () => {
-  // launchTaper = 0 at |a| < 0.15, so height must be 0
-  assertEquals(getPlanetTerrainHeight(0), 0);
-});
-
-Deno.test("getPlanetTerrainHeight: zero in narrow launch corridor", () => {
-  assertEquals(getPlanetTerrainHeight(0.1), 0);
-  assertEquals(getPlanetTerrainHeight(-0.1), 0);
-});
-
-Deno.test("getPlanetTerrainHeight: non-negative everywhere", () => {
-  for (let a = -Math.PI; a <= Math.PI; a += 0.05) {
-    assert(getPlanetTerrainHeight(a) >= 0, `negative at angle ${a}`);
-  }
-});
-
-Deno.test("getPlanetTerrainHeight: 2π-periodic", () => {
-  for (const a of [0.5, 1.0, 2.0, -0.7]) {
-    assertAlmostEquals(
-      getPlanetTerrainHeight(a),
-      getPlanetTerrainHeight(a + 2 * Math.PI),
-      1e-9,
-    );
-  }
-});
-
-Deno.test("getPlanetTerrainHeight: symmetric (even function)", () => {
-  // The terrain formula uses sin(a*k + phase) so it's NOT symmetric, but
-  // the taper factor is symmetric. Verify taper is symmetric.
-  for (const a of [0.3, 0.8, 1.5, 2.5]) {
-    // Just verify the function is well-defined and finite on both sides
-    const pos = getPlanetTerrainHeight(a);
-    const neg = getPlanetTerrainHeight(-a);
-    assert(isFinite(pos) && isFinite(neg));
-  }
-});
-
-// ── getMoonTerrainHeight ─────────────────────────
-
-Deno.test("getMoonTerrainHeight: depressed at crater centers", () => {
-  for (const c of MOON_CRATERS) {
-    const h = getMoonTerrainHeight(c.angle);
-    assert(
-      h < 0,
-      `expected negative depth at crater angle ${c.angle}, got ${h}`,
-    );
-  }
-});
-
-Deno.test("getMoonTerrainHeight: rim above zero just outside crater edge", () => {
-  // At t = 1.2 (just outside rim) the exponential term should give a positive value
-  for (const c of MOON_CRATERS) {
-    const rimAngle = c.angle + c.radius * 1.2;
-    const h = getMoonTerrainHeight(rimAngle);
-    assert(h > 0, `expected rim elevation at angle ${rimAngle}, got ${h}`);
-  }
-});
-
-Deno.test("getMoonTerrainHeight: zero far from all craters", () => {
-  // Find a spot far from all craters
-  // Craters are at 0.6, 1.8, -0.9, 2.7, -2.2 — try Math.PI (≈3.14), far from all
-  const h = getMoonTerrainHeight(Math.PI);
-  assertAlmostEquals(h, 0, 1e-6);
-});
-
-Deno.test("getMoonTerrainHeight: 2π-periodic", () => {
-  for (const a of [0.6, 1.8, -0.9]) {
-    assertAlmostEquals(
-      getMoonTerrainHeight(a),
-      getMoonTerrainHeight(a + 2 * Math.PI),
-      1e-9,
-    );
-  }
-});
 
 // ── getMoonPos ───────────────────────────────────
 

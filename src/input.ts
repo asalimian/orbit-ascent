@@ -69,7 +69,9 @@ window.addEventListener("keydown", (e) => {
     e.preventDefault();
     const next = getViewMode() === "spacecraft" ? "orbital" : "spacecraft";
     setViewMode(next);
-    const label = document.querySelector(".minimap-label");
+    const label = document.querySelector(
+      "#minimap-container .minimap-label",
+    );
     if (label) {
       label.textContent = next === "spacecraft" ? "Orbital Map" : "Spacecraft";
     }

@@ -13,20 +13,10 @@ export const ATMOSPHERE_HEIGHT = 2000; // 70 km
 export const SPEED_OF_SOUND = 340; // m/s at sea level
 export const ORBIT_TARGET = 80000; // 80 km target orbit
 
-// ── Terrain ──────────────────────────────────────
+// ── Moon decoration ──────────────────────────────
 
-/** Planet terrain height (meters) at a given angle from the launch site (+Y axis). */
-export function getPlanetTerrainHeight(angle: number): number {
-  const a = ((angle + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) -
-    Math.PI;
-  const launchTaper = Math.min(1, Math.max(0, (Math.abs(a) - 0.15) / 0.2));
-  const h = 220 * Math.sin(a * 3 + 1.1) +
-    180 * Math.sin(a * 7 + 2.3) +
-    90 * Math.sin(a * 13 + 0.7) +
-    60 * Math.sin(a * 23 + 3.9);
-  return Math.max(0, h) * launchTaper;
-}
-
+/** Crater outlines drawn on the moon (visual only — the moon collides as a
+ * plain sphere of MOON_RADIUS). */
 export const MOON_CRATERS: { angle: number; depth: number; radius: number }[] =
   [
     { angle: 0.6, depth: 180, radius: 0.18 },
@@ -35,24 +25,6 @@ export const MOON_CRATERS: { angle: number; depth: number; radius: number }[] =
     { angle: 2.7, depth: 90, radius: 0.10 },
     { angle: -2.2, depth: 150, radius: 0.16 },
   ];
-
-/** Moon terrain height (meters) at a given angle. */
-export function getMoonTerrainHeight(angle: number): number {
-  let h = 0;
-  for (const c of MOON_CRATERS) {
-    const da = Math.abs(
-      ((angle - c.angle + Math.PI) % (2 * Math.PI) + 2 * Math.PI) %
-          (2 * Math.PI) - Math.PI,
-    );
-    if (da < c.radius * 2.5) {
-      const t = da / c.radius;
-      h += t < 1
-        ? -c.depth * (1 - t * t)
-        : c.depth * 0.4 * Math.exp(-(t - 1) * 4);
-    }
-  }
-  return h;
-}
 
 // ── Satellite ────────────────────────────────────
 
@@ -162,7 +134,7 @@ export const TANK_SIZES: Record<TankSizeKey, TankSize> = {
 export const CAPSULE_MASS = 800; // kg
 export const CAPSULE_HEIGHT = 25; // meters (visual)
 export const PARACHUTE_CD = 1.5;
-export const PARACHUTE_AREA = 80; // m² → ~10.4 m/s terminal velocity
+export const PARACHUTE_AREA = 120; // m² → ~8.5 m/s terminal velocity (800 kg capsule, sea level)
 export const LANDING_SPEED_LIMIT = 10; // m/s max survivable impact
 export const GEAR_LANDING_SPEED_LIMIT = 20; // m/s with gear deployed
 export const LANDING_GEAR_MASS = 150; // kg

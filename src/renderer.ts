@@ -126,7 +126,7 @@ function renderOrientationIndicator(): void {
     ctx.closePath();
     ctx.fill();
     if (label) {
-      ctx.font = '9px "Share Tech Mono"';
+      ctx.font = '16px "Share Tech Mono"';
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(label, cx + nx * (len + 12), cy + ny * (len + 12));
@@ -342,14 +342,14 @@ function renderSpacecraftView(
   const spd = Math.sqrt(s.vx * s.vx + s.vy * s.vy);
   const retrogradeAngle = spd > 0.1 ? Math.atan2(-s.vx, -s.vy) : 0;
   const chuteAngle = retrogradeAngle - rot;
-  
+
   const contrailMach = spd / SPEED_OF_SOUND;
   const contrailAirDensity = 1.2 * Math.exp(-alt / 8500);
   const contrailDynPressure = 0.5 * contrailAirDensity * spd * spd;
   const contrailIntensity = (alt < ATMOSPHERE_HEIGHT && alt >= 0 && spd > 50)
     ? Math.min(1, contrailDynPressure / 15000)
     : 0;
-  
+
   ctx.save();
   ctx.rotate(rot);
   ctx.translate(0, -comOffset);
@@ -510,7 +510,7 @@ function renderOrbitalView(): void {
     ctx.moveTo(lx, ly - 6);
     ctx.lineTo(lx, ly + 6);
     ctx.stroke();
-    ctx.font = '9px "Share Tech Mono"';
+    ctx.font = '16px "Share Tech Mono"';
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
     ctx.fillText(name, lx + 8, ly);
@@ -518,14 +518,11 @@ function renderOrbitalView(): void {
 
   // Spacecraft
   const sx = sim.x * scale, sy = -sim.y * scale;
-  ctx.strokeStyle = "#fff";
+  drawShipMarker(ctx, sx, sy, sim.angle, 7);
+  ctx.strokeStyle = "rgba(255,255,255,0.3)";
   ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.arc(sx, sy, 4, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.strokeStyle = "rgba(255,255,255,0.3)";
-  ctx.beginPath();
-  ctx.arc(sx, sy, 8, 0, Math.PI * 2);
+  ctx.arc(sx, sy, 11, 0, Math.PI * 2);
   ctx.stroke();
 
   sim.jettisoned.forEach((j) => {
@@ -728,12 +725,7 @@ function renderMinimap(): void {
     ctx.stroke();
   }
 
-  const sx = sim.x * scale, sy = -sim.y * scale;
-  ctx.strokeStyle = "#fff";
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.arc(sx, sy, 3, 0, Math.PI * 2);
-  ctx.stroke();
+  drawShipMarker(ctx, sim.x * scale, -sim.y * scale, sim.angle, 12); // canvas is 2x its CSS size
 
   sim.jettisoned.forEach((j) => {
     ctx.strokeStyle = `rgba(255,255,255,${Math.min(0.5, j.life / 3)})`;
@@ -743,6 +735,35 @@ function renderMinimap(): void {
   });
 
   drawInterceptMarkers(ctx, mmIntercepts, scale);
+  ctx.restore();
+}
+
+// ── drawShipMarker ───────────────────────────────
+
+/** Filled triangle at map coords (sx, sy) pointing where the nose points.
+ * Nose direction in world space is (sin a, cos a); the map flips y, so an
+ * up-pointing triangle rotated by `angle` lines up with it. */
+function drawShipMarker(
+  ctx: CanvasRenderingContext2D,
+  sx: number,
+  sy: number,
+  angle: number,
+  size: number,
+): void {
+  ctx.save();
+  ctx.translate(sx, sy);
+  ctx.rotate(angle);
+  ctx.beginPath();
+  ctx.moveTo(0, -size);
+  ctx.lineTo(size * 0.65, size * 0.75);
+  ctx.lineTo(0, size * 0.4);
+  ctx.lineTo(-size * 0.65, size * 0.75);
+  ctx.closePath();
+  ctx.fillStyle = "#fff";
+  ctx.strokeStyle = "#000";
+  ctx.lineWidth = 1;
+  ctx.fill();
+  ctx.stroke();
   ctx.restore();
 }
 

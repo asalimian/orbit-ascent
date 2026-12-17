@@ -5,8 +5,7 @@ This browser game allows you to fly a multi-stage rocket. Available at
 
 ## Features
 
-* Atmosphere
-* Two body gravity (planet \& moon)
-* A satellite
-* Achievements
-
+- Atmosphere
+- Two body gravity (planet \& moon)
+- A satellite
+- Achievements
